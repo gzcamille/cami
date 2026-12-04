@@ -578,12 +578,14 @@ class Component extends DCLogic {
       for (const o of S.list) {
         if (!o.on) continue;
         const r = o.el.getBoundingClientRect();
-        const vh = window.innerHeight, vw = o.st.clientWidth || window.innerWidth;
+        /* hauteur de la scène mesurée (stable) : window.innerHeight bouge avec la barre d'adresse du téléphone */
+        const vh = o.st.clientHeight || window.innerHeight, vw = o.st.clientWidth || window.innerWidth;
+        const narrow = vw < 600;
         const prog = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh)));
         const target = prog * 2.2 + (reduce ? 0 : t * 0.018);
         o.sp += (target - o.sp) * (reduce ? 1 : 0.09);
         o.cx += (o.tx - o.cx) * 0.06; o.cy += (o.ty - o.cy) * 0.06;
-        const R = Math.min(vw * 0.34, 440), H = Math.min(vh * 0.36, 330);
+        const R = Math.min(vw * (narrow ? 0.42 : 0.34), 440), H = Math.min(vh * (narrow ? 0.32 : 0.36), 330);
         o.sc.style.transform = 'rotateX(' + (-8 + o.cy * -10) + 'deg) rotateY(' + (o.cx * 14) + 'deg)';
         o.cards.forEach((c, i) => {
           let u = (i / N + o.sp) % 1; if (u < 0) u += 1;
@@ -591,7 +593,7 @@ class Component extends DCLogic {
           const rad = R * (0.55 + 0.45 * Math.sin(u * Math.PI));
           const x = Math.sin(a) * rad, z = Math.cos(a) * rad - 120;
           const y = (u - 0.5) * vh * 1.25;
-          const h = H, w = Math.min(h * AR[i], vw * 0.6);
+          const h = H, w = Math.min(h * AR[i], vw * (narrow ? 0.5 : 0.6));
           const wob = Math.sin(a * 2 + i) * 9;
           const al = sm(0, 0.1, u) * sm(1, 0.9, u);
           const dep = (Math.cos(a) + 1) / 2;
@@ -599,7 +601,7 @@ class Component extends DCLogic {
           c.style.transform = 'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(' + (a * 57.2958).toFixed(1) + 'deg) rotateZ(' + wob.toFixed(1) + 'deg)';
           c.style.opacity = al.toFixed(3);
           c.style.pointerEvents = al > 0.5 ? 'auto' : 'none';
-          c.firstChild.style.filter = 'brightness(' + (0.5 + 0.5 * dep).toFixed(2) + ')';
+          if (!narrow) c.firstChild.style.filter = 'brightness(' + (0.5 + 0.5 * dep).toFixed(2) + ')';  /* filtre trop lourd sur téléphone */
           c.style.zIndex = Math.round(z + 1000);
         });
         if (o.hint) o.hint.style.opacity = prog > 0.03 ? 0 : 1;
@@ -915,13 +917,14 @@ class Component extends DCLogic {
       for (const o of L) {
         if (!o.on) continue;
         const cards = o.sc.children, N = cards.length; if (!N) continue;
-        const vh = window.innerHeight, vw = o.st.clientWidth || window.innerWidth;
-        const H = Math.min(vh * 0.7, 660), gap = Math.max(28, vw * 0.035);
+        const vh = o.st.clientHeight || window.innerHeight, vw = o.st.clientWidth || window.innerWidth;
+        const narrow = vw < 600;   /* téléphone : cartes plus petites pour qu'on en voie plusieurs */
+        const H = narrow ? Math.min(vh * 0.64, vw * 1.0, 520) : Math.min(vh * 0.7, 660), gap = narrow ? 18 : Math.max(28, vw * 0.035);
         const ws = [], cs = []; let acc = 0;
         for (let i = 0; i < N; i++) {
           const c = cards[i];
           const ar = (c.naturalWidth && c.naturalHeight) ? c.naturalWidth / c.naturalHeight : 1;
-          const w = Math.min(H * ar, vw * 0.8); ws.push(w); cs.push(acc + w / 2); acc += w + gap;
+          const w = Math.min(H * ar, vw * (narrow ? 0.6 : 0.8)); ws.push(w); cs.push(acc + w / 2); acc += w + gap;
         }
         const T = acc;
         const step = Math.PI * 2 / N, avgW = acc / N;
@@ -943,7 +946,7 @@ class Component extends DCLogic {
           c.style.width = w.toFixed(0) + 'px'; c.style.height = H.toFixed(0) + 'px';
           c.style.transform = 'translate(-50%,-50%) translate3d(' + (R * sn).toFixed(1) + 'px,0,' + (R * cs_ - R).toFixed(1) + 'px) rotateY(' + (Math.sin(th) * 0.8 * 57.2958).toFixed(2) + 'deg) scale(' + (0.42 + 0.58 * sm(-0.6, 0.75, cs_)).toFixed(3) + ')';
           c.style.opacity = al.toFixed(3);
-          c.style.filter = 'blur(' + (sm(0.06, 1.15, Math.abs(th)) * 4.5).toFixed(2) + 'px) brightness(' + (0.72 + 0.28 * cs_).toFixed(2) + ')';
+          c.style.filter = 'blur(' + (sm(0.06, 1.15, Math.abs(th)) * (narrow ? 2 : 4.5)).toFixed(2) + 'px) brightness(' + (0.72 + 0.28 * cs_).toFixed(2) + ')';
           c.style.zIndex = Math.round(1000 + cs_ * 500);
           c.style.pointerEvents = cs_ > 0.5 ? 'auto' : 'none';
         }

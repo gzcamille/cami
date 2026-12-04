@@ -287,8 +287,8 @@ button,a,.card{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .bk-nav{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;font-size:18px;line-height:1;transition:background .3s,color .3s,transform .3s}
 .bk-nav:hover{background:var(--fg);color:var(--bg);transform:scale(1.06)}
 
-.vx{position:relative;height:720vh;overflow:clip}
-.vx-st{position:sticky;top:0;height:100vh;overflow:hidden;perspective:1100px;perspective-origin:50% 45%}
+.vx{position:relative;height:720vh;height:720svh;overflow:clip}
+.vx-st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1100px;perspective-origin:50% 45%}
 .vx-t{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:clamp(56px,17vw,250px);line-height:1;letter-spacing:-.04em;font-weight:800;text-transform:lowercase;color:transparent;-webkit-text-stroke:1.5px var(--line2);pointer-events:none;user-select:none}
 .vx-sc{position:absolute;inset:0;transform-style:preserve-3d}
 .vx-c{position:absolute;left:50%;top:50%;transform-style:preserve-3d;cursor:zoom-in;will-change:transform,opacity}
@@ -302,7 +302,8 @@ button,a,.card{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 @media (prefers-reduced-motion:reduce){.cg-bl{animation:none}}
 .lf-g{display:none}.th-dark .lf-g{display:block}.th-dark .lf-r{display:none}
 .cg-pd{display:none}.th-dark .cg-pd{display:block}.th-dark .cg-pl{display:none}
-.vh{position:relative;flex:none;width:100%;height:min(100vh,940px);min-height:min(100vh,940px)}
+.vh{position:relative;flex:none;width:100%;height:min(100vh,940px);min-height:min(100vh,940px);height:min(100svh,940px);min-height:min(100svh,940px)}
+@media (max-width:640px){.vh{height:min(80svh,640px);min-height:min(80svh,640px)}.vx-h,.vh-h{bottom:max(28px,env(safe-area-inset-bottom,0px))}}
 .vh-st{position:relative;height:100%;overflow:hidden;perspective:1300px;perspective-origin:50% 50%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .vh-st.dg{cursor:grabbing}
 .vh-sc{position:absolute;inset:0;transform-style:preserve-3d}
