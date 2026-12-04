@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cämi</title>
+<meta name="description" content="Portfolio de cämi : directrice artistique junior, photographe, monteuse.">
+<link rel="icon" href="assets/edf3b666ef65d973de25db7b6f71fda6.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript>Ce portfolio nécessite JavaScript.</noscript>
+
+<!-- Gabarit de la page. Convention : {{ valeur }}, <template data-if>, <template data-for>, data-on-click (voir js/engine.js) -->
+<template id="app-template">
+<div class="{{ themeCls }}" style="background: var(--bg); color: var(--fg); transition: background-color .25s ease, color .25s ease; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100%; box-sizing: border-box">
+
+  <!-- Formes de découpe (réutilisées par les vignettes) -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="c-quatre" clipPathUnits="objectBoundingBox">
+        <path d="M0.5 0.12 C0.62 -0.02 0.95 0.02 0.98 0.3 C1 0.45 0.9 0.5 0.8 0.5 C0.9 0.5 1 0.55 0.98 0.7 C0.95 0.98 0.62 1.02 0.5 0.88 C0.38 1.02 0.05 0.98 0.02 0.7 C0 0.55 0.1 0.5 0.2 0.5 C0.1 0.5 0 0.45 0.02 0.3 C0.05 0.02 0.38 -0.02 0.5 0.12 Z"></path>
+      </clipPath>
+      <clipPath id="c-stack" clipPathUnits="objectBoundingBox">
+        <path d="M0.5 0 C0.85 0 1 0.15 1 0.3 C1 0.4 0.92 0.46 0.85 0.5 C0.92 0.54 1 0.6 1 0.7 C1 0.85 0.85 1 0.5 1 C0.15 1 0 0.85 0 0.7 C0 0.6 0.08 0.54 0.15 0.5 C0.08 0.46 0 0.4 0 0.3 C0 0.15 0.15 0 0.5 0 Z"></path>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- Hero plein cadre -->
+  <span id="starfly" aria-hidden="true"><img src="assets/edf3b666ef65d973de25db7b6f71fda6.png" alt=""></span>
+  <section id="hero" class="hero-sec" style="position: sticky; top: 0; z-index: 0; min-height: 640px; background: #FF6AAD; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 28px clamp(20px, 5vw, 72px) 40px; box-sizing: border-box; overflow: hidden">
+    <div id="hs" class="hero-img hs" style="position: absolute; inset: 0; pointer-events: none">
+      <div class="hc"><div class="hc-in"><img class="hc-base" src="assets/56fcf4edaf405ab6a03be21d6cfdaa04.webp" alt="Mannequin au bob en tricot qui bâille sur fond jaune" draggable="false" style="left:0;top:0;width:100%;height:100%"><img class="hc-ear" src="assets/98004dd655a2221a09df10806cc374df.webp" alt="" draggable="false"></div></div>
+    </div>
+    <div class="hero-box"><h1 class="hero-logo" style="position: relative; margin: 0; width: 100%; line-height: 0">
+      <img class="hero-cami" src="assets/8148315961da827f1193b0a3c911b1f6.webp" alt="cämi" style="width: 100%; height: auto; display: block">
+      <canvas id="paint" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; -webkit-mask-image: url(assets/c93a563a97ab8cc74f74a5b73fd27781.png); mask-image: url(assets/c93a563a97ab8cc74f74a5b73fd27781.png); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat"></canvas>
+    </h1>
+    <p class="hero-bio">directrice artistique junior,<br>photographe,<br>monteuse.</p></div>
+    <div class="clock" role="timer" aria-label="Date et heure à Paris"><span id="clk"></span></div>
+  </section>
+
+  <!-- Feuille qui glisse par-dessus le hero -->
+  <div class="sheet">
+  <!-- Logo + navigation -->
+  <header style="border-radius: 32px 32px 0 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 28px clamp(20px, 5vw, 72px) 0; background: var(--bg); border-bottom: 1px solid var(--line)">
+    <button type="button" data-on-click="toggleTheme" aria-label="{{ themeLabel }}" style="position: absolute; top: 28px; right: 32px; width: 44px; height: 44px; border-radius: 0; border: 0; background: transparent; color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center">
+      <template data-if="dark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path></svg>
+      </template>
+      <template data-if="light">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 119.8 3.5a6.7 6.7 0 0010.7 10.7z"></path></svg>
+      </template>
+    </button>
+    <button type="button" data-on-click="toggleSound" aria-label="{{ sndLabel }}" style="position: absolute; top: 28px; right: 84px; width: 44px; height: 44px; border-radius: 0; border: 0; background: transparent; color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center">
+      <template data-if="snd">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"></path></svg>
+      </template>
+      <template data-if="muted">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg>
+      </template>
+    </button>
+    <a href="#haut" class="rv" data-fx="pop" style="display: block; width: 96px; height: 96px">
+      <img id="lge" src="assets/edf3b666ef65d973de25db7b6f71fda6.png" alt="cämi" style="width: 100%; height: 100%; object-fit: contain; display: block">
+    </a>
+    <nav id="projets" class="rv" data-fx="rise" style="--d: .25s; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; padding-bottom: 20px">
+      <template data-for="filters" data-as="f">
+        <button type="button" class="{{ f.cls }}" data-on-click="f.pick" aria-pressed="{{ f.pressed }}" style="{{ f.style }}">{{ f.label }}</button>
+      </template>
+    </nav>
+  </header>
+
+
+
+  <!-- Photographie : tourbillon 3D -->
+  <template data-if="isPhotoF">
+    <section class="vx" data-vx>
+      <div class="vx-st">
+        <div class="vx-sc"></div>
+        <div class="vx-h">scrolle ↓</div>
+      </div>
+    </section>
+  </template>
+
+  <!-- Filmographie : vidéos en direct -->
+  <template data-if="isFilm">
+    <section style="padding: 80px 0 120px">
+      <div class="p6-root">
+        <div class="p6" style="padding-bottom: 0">
+          <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/ed501df9d9aeac348b96920d53976567.mp4" poster="assets/90796b45c4c263b60a0108526b476d72.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Le raviolo roulé du chef Massimo Tringali"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">armani ristorante · massimo tringali</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">le raviolo roulé</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/ac0e111fbeffe74cdcb1d9dafa8378b0.mp4" poster="assets/eb38746ddaff6e4a997ff9fcaebb2d15.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Recette d’été du chef Massimo Tringali"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">armani ristorante · massimo tringali</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">une recette pour prolonger l’été</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/07956b5da00f9871ba9a40c5a83938b8.mp4" poster="assets/56f7aaada5b281947b3b9a01448f6bec.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Dîner de la Saint-Sylvestre à l’Armani Ristorante"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">armani ristorante · massimo tringali</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">le dîner de la saint-sylvestre</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/7f450261ba534fb144c93837aff6874b.mp4" poster="assets/d4d5780faf898764877416abfd50295a.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Astuce du chef pour un risotto réussi"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">armani ristorante · massimo tringali</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">l’astuce du chef : un risotto réussi</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/098e06fc3f6f375c08fe9067e754239f.mp4" poster="assets/ee17d6845039a7c4d843e6bf27d683b1.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Astuce du chef pour une cuisson al dente"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">armani ristorante · massimo tringali</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">l’astuce du chef : la cuisson al dente</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/ad091cd8cb44adbeea9eb3158fe95bec.mp4" poster="assets/d8a7ecd9b9a8d42b41939ed94e8319cd.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Recette d’aubergine rôtie à la moutarde Pommery"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">moutarde de meaux pommery</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">l’aubergine à la moutarde</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/79bd62adff2832d1bcb2476e9353f1be.mp4" poster="assets/5a0e4ea54eadd72ddd199f46ff64bd9f.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Recette de croque à la moutarde Pommery"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">moutarde de meaux pommery</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">le croque à la moutarde</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/168b011dfe66b5c6b282fc8e5a681822.mp4" poster="assets/5cf6ceb0f3907b7a166d1fcbdff5ad76.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Soupe tomate et champignons"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">european mushrooms</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">la soupe tomate et champignons</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/1b8b341ba0eec5ad13f667e66b195009.mp4" poster="assets/64e572531eb8a99c12ab4bb79a8e8cc3.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Tartine aux champignons"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">european mushrooms</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">la tartine aux champignons</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/49cc7e6444425947d7e19f30c951b22e.mp4" poster="assets/c9fb2eeb2aa75066d75d1f2509186456.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pâtes aux champignons, umami bomb"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">european mushrooms</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">umami bomb</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/890ac8edb85cfe9dfe2c2ac3314d5285.mp4" poster="assets/7f1c418b821cbddd606c9b387b01ef42.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Préparation de pizzas"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">scaramouche · pizza</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">comme un pizzaiolo</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/83287985ea8b31d4d325bf5528a92fef.mp4" poster="assets/2b32138a30475bd28bb2153479799fe1.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Dressage d’une tarte aux fraises"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">Яun pâtisserie · atelier</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">la tarte aux fraises</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/1497307452901e0576d9cf192fd98655.mp4" poster="assets/ce332b2bebb075c77a5587e3a69dd967.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Entremets au chocolat, glaçage miroir"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">Яun pâtisserie · atelier</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">l’entremets chocolat</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/9cee4a080e8c0a4ac36d662236cb5dec.mp4" poster="assets/2494c734ac7381a82999efe408522518.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Glaçage de tartelettes à la framboise"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">Яun pâtisserie · atelier</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">les tartelettes framboise</h2>
+                </div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template data-if="notFilm">
+  <!-- Projets -->
+  <section style="padding: 80px clamp(20px, 5vw, 72px) 96px; display: flex; justify-content: center">
+    <div style="width: 100%; max-width: 1120px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 72px 56px; align-items: start">
+      <template data-for="visible" data-as="p">
+        <button type="button" class="card rv" data-on-click="p.open" aria-label="Ouvrir le projet {{ p.name }}" style="--d: {{ p.delay }}; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer">
+          <div class="cs"><div style="{{ p.boxStyle }}">
+            <template data-if="p.hasImg">
+              <img src="{{ p.img }}" alt="{{ p.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; display: block; --oy: {{ p.oy }}">
+            </template>
+            <template data-for="p.layers" data-as="l">
+              <img class="ly" src="{{ l.src }}" alt="" aria-hidden="true" style="{{ l.style }}">
+            </template>
+            <template data-if="p.noImg">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-align: center; padding: 0 12%">[Visuel : {{ p.name }}]</span>
+            </template>
+          </div></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline">
+            <h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">{{ p.name }}</h3>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted)">{{ p.label }}</span>
+          </div>
+        </button>
+      </template>
+    </div>
+  </section>
+  </template>
+
+  <!-- Fiche projet -->
+  <template data-if="detail.on">
+    <div role="dialog" aria-modal="true" aria-label="{{ detail.name }}" style="position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: flex; flex-direction: column">
+      <button type="button" data-on-click="toggleTheme" aria-label="{{ themeLabel }}" style="position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); right: 20px; z-index: 70; background: transparent !important; box-shadow: none; width: 44px; height: 44px; border-radius: 0; border: 0; background: transparent; color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center">
+        <template data-if="dark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path></svg>
+        </template>
+        <template data-if="light">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 119.8 3.5a6.7 6.7 0 0010.7 10.7z"></path></svg>
+        </template>
+      </button>
+      <button type="button" data-on-click="toggleSound" aria-label="{{ sndLabel }}" style="position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); right: 72px; z-index: 70; background: transparent !important; box-shadow: none; width: 44px; height: 44px; border-radius: 0; border: 0; background: transparent; color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center">
+        <template data-if="snd">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"></path></svg>
+        </template>
+        <template data-if="muted">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg>
+        </template>
+      </button>
+      <template data-if="detail.plain">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--line)">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted)">{{ detail.position }}</span>
+          <button type="button" data-on-click="detail.close" style="cursor: pointer; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: #B6F500; color: #141517; font-size: 17px; font-weight: 500">Fermer</button>
+        </div>
+      </template>
+      <template data-if="detail.rich">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px clamp(20px, 5vw, 72px)">
+          <button type="button" data-on-click="detail.close" aria-label="Fermer le projet et revenir à la grille" style="cursor: pointer; border: 0; background: transparent; padding: 0; width: 72px; height: 72px">
+            <img src="assets/edf3b666ef65d973de25db7b6f71fda6.png" alt="" style="width: 100%; height: 100%; object-fit: contain; display: block">
+          </button>
+          <button type="button" class="nav-f" data-on-click="detail.close" style="cursor: pointer; min-height: 44px; padding: 0 4px; border: 0; background: transparent; font-size: 20px">fermer</button>
+        </div>
+      </template>
+      <template data-if="detail.plain">
+      <div style="flex: 1; display: flex; flex-wrap: wrap; gap: 40px 64px; justify-content: center; align-items: center; padding: 40px clamp(20px, 5vw, 72px)">
+        <div style="flex: 1 1 320px; min-width: 0; max-width: 640px">
+          <div style="{{ detail.boxStyle }}">
+            <template data-if="detail.hasImg">
+              <img src="{{ detail.img }}" alt="{{ detail.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; display: block">
+            </template>
+            <template data-for="detail.layers" data-as="l">
+              <img class="ly" src="{{ l.src }}" alt="" aria-hidden="true" style="{{ l.style }}">
+            </template>
+          </div>
+        </div>
+        <div style="flex: 1 1 280px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; gap: 20px">
+          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted)">{{ detail.label }}</p>
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: -0.03em; overflow-wrap: anywhere">{{ detail.name }}</h2>
+          <template data-if="detail.hasSub">
+            <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 24px; letter-spacing: -0.01em">{{ detail.sub }}</p>
+          </template>
+          <p class="just" style="margin: 0; font-size: 18px; color: var(--fg)">{{ detail.desc1 }}</p>
+          <template data-if="detail.hasDesc2">
+            <p class="just" style="margin: 0; font-size: 18px; color: var(--fg)">{{ detail.desc2 }}</p>
+          </template>
+        </div>
+      </div>
+
+      </template>
+
+      <!-- Page projet photo (Balthazar) : même ouverture que 6CLIC, image portrait puis le reste -->
+      <template data-if="detail.isPhoto">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(56px, 8vw, 110px)">
+            <div class="p6-col" style="align-items: center; gap: clamp(32px, 5vw, 64px)">
+              <img class="rv" data-fx="iris" src="{{ detail.img }}" alt="Balthazar : assiette de moules, logo du bistro" style="display: block; width: min(100%, 360px); aspect-ratio: 453 / 696; object-fit: cover; object-position: 50% 50%">
+              
+              <p class="p6-txt rv" data-fx="rise" style="display: block; width: min(100%, 440px); margin: 0 auto; font-size: clamp(13px, 1.05vw, 14.5px); line-height: 1.65; color: var(--muted); text-align: center; text-align-last: center; hyphens: none; text-wrap: balance; white-space: pre-line">{{ detail.desc1 }}</p>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Galerie du projet (fiche simple) -->
+      <template data-if="detail.galVx">
+        <section class="vh" data-vh>
+          <div class="vh-st">
+            <div class="vh-sc">
+              <template data-for="detail.gallery" data-as="g">
+                <img class="vh-c" src="{{ g.src }}" alt="" draggable="false">
+              </template>
+            </div>
+            <div class="vh-h">glisse pour accélérer ↔</div>
+          </div>
+        </section>
+      </template>
+
+      <template data-if="detail.galPlain">
+        <div class="gal">
+          <template data-for="detail.gallery" data-as="g">
+            <img class="rv" data-fx="{{ g.fx }}" style="{{ g.st }}" src="{{ g.src }}" alt="" loading="lazy">
+          </template>
+        </div>
+      </template>
+
+      <template data-if="detail.hasEndImg">
+        <div style="box-sizing: border-box; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px) clamp(48px, 8vw, 110px)">
+          <template data-if="detail.hasEndText">
+            <p class="just rv" data-fx="left" style="margin: 0 auto clamp(32px, 5vw, 64px); width: min(100%, 440px); font-size: clamp(13px, 1.05vw, 14.5px); line-height: 1.65; color: var(--muted); text-align: center; text-align-last: center; hyphens: none; text-wrap: balance">{{ detail.endText }}</p>
+          </template>
+          <img class="rv" data-fx="veil" src="{{ detail.endImg }}" alt="Affiche « La Nuit des Tables de Nantes » 2023 pour Balthazar, collée sur une vitrine" style="display: block; width: 100%; height: auto">
+        </div>
+      </template>
+
+      <!-- Page projet Nomade (en construction, étape par étape) -->
+      <template data-if="detail.isNomade">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center">
+              <img class="rv" data-fx="iris" src="assets/de50069fbc37f04dbb2682d7861bb548.gif" alt="Nomade : caravanes dans les hautes herbes sous un ciel bleu, logo animé" style="display: block; width: min(100%, 360px); aspect-ratio: 1778 / 2667; object-fit: cover; margin: 0 auto">
+
+              <img class="rv" data-fx="rise" src="assets/2dd73756f32e48f6ec7a7d1a84be61b7.jpg" alt="Nomade : texte de la problématique sur fond rouge, photo de caravanes avec le logo, logo avec ses marges de protection et illustration de Shana" style="display: block; width: 100%; max-width: 1320px; height: auto">
+
+              <img class="rv" data-fx="clip" src="assets/77503412e150040cd93be92b2f7ee9e7.jpg" alt="La borne interactive Nomade installée dans une aire d’accueil au soleil couchant : une borne interactive offrant une carte des événements sportifs locaux et un espace communautaire virtuel, pour connecter les gens du voyage à leur environnement et entre eux." style="display: block; width: 100%; max-width: 1320px; height: auto">
+
+              <img class="rv" data-fx="skew" src="assets/5498e79455b3d80f4f51e6a9ae2947b7.jpg" alt="Illustration de Joseph, les deux panneaux de la borne de 80 cm et le plan de la borne de 58,9 cm sur 80 cm" style="display: block; width: 100%; max-width: 1320px; height: auto">
+
+              <video class="rv" data-fx="clip" src="assets/c69560f38c280559b9dfbf6301ec4597.mp4" poster="assets/daa8a6e8ce0abad545a88d2b2aa5fcf0.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Démo de la borne interactive Nomade : accueil, carte des événements, fiche d’une course de vélo" style="display: block; width: 100%; max-width: 660px; height: auto; aspect-ratio: 1516 / 1076; background: #FDFCF7; margin: 0 auto"></video>
+
+              <div class="rv" data-fx="iris" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; width: 100%; max-width: 1320px">
+                <video src="assets/e0c83fd91fa7cf686f152b723e5dd2f3.mp4" poster="assets/30d362a80777590b20219a2c7d3d035f.jpg" autoplay muted loop playsinline preload="metadata" aria-label="L’appli Nomade sur l’écran d’accueil d’un iPhone" style="flex: 608 1 240px; min-width: 0; max-width: 100%; height: auto; aspect-ratio: 872 / 1368; display: block; background: #fff"></video>
+                <div style="flex: 1922 1 420px; min-width: 0; max-width: 100%; position: relative; aspect-ratio: 1500 / 754"><img src="assets/d27b85e1971669f7c5f52c099d5782a6.png" alt="Icône de l’appli Nomade, boutons Google Play et App Store" style="width: 100%; height: auto; display: block"><img class="lk-fl" src="assets/5b3ccc1e6aa90bb489f165c21be273f4.png" alt="Illustration de Louka" style="position: absolute; left: 35.2%; top: 0.13%; width: 64.73%; height: auto; display: block"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Peinture : salle pinned -->
+      <template data-if="detail.isPaint">
+        <div class="p6-root">
+          <div class="p6" style="padding-top:0;padding-bottom:0">
+            <div class="gs" style="--n:4">
+              <div class="gs-st">
+                <div class="gs-it" style="--ar:1100/1400">
+                  <img class="gs-pic" src="assets/390f9bf5e30fe51552be45b5e46aacca.jpg" alt="Peinture de cämi : koï">
+                </div>
+                <div class="gs-it" style="--ar:1032/1394">
+                  <img class="gs-pic" src="assets/43754ec416edaa70e70fc092b29ef837.jpg" alt="Peinture de cämi : oiseau">
+                </div>
+                <div class="gs-it" style="--ar:1032/1394">
+                  <img class="gs-pic" src="assets/5243f364b766e9a34ddcda398c16f107.jpg" alt="Peinture de cämi : papillon de nuit">
+                </div>
+                <div class="gs-it" style="--ar:1067/1600">
+                  <img class="gs-pic" src="assets/203bf945829b68807af88a175d947366.jpg" alt="Peinture de cämi : poisson rouge">
+                </div>
+                <div class="gs-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Fleurs feuilles ciseaux -->
+      <template data-if="detail.isFleurs">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="ffSway" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.010 0.014" numOctaves="2" seed="4" result="n0"><animate attributeName="baseFrequency" dur="16s" values="0.010 0.014;0.014 0.010;0.010 0.014" repeatCount="indefinite"/></feTurbulence><feOffset id="ffOff" in="n0" dx="0" dy="0" result="n"/><feDisplacementMap id="ffDis" in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+              <div class="rv" data-sway data-fx="veil" role="img" aria-label="Fleurs, Feuilles, Ciseaux : couronnes séchées, faites main pour préserver l’éphémère" style="position: relative; width: min(100%, 380px); aspect-ratio: 4 / 5; margin: 0 auto; overflow: hidden"><div style="position:absolute;inset:0;transform:translate(3.14%,-2.9%) scale(1.08)"><img src="assets/aa5c94c2e8c1721a7f21a44cba334ba9.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><img src="assets/4a4e57530c557e1a668443ee1178a75d.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:url(#ffSway)"></div></div>
+              <div class="rv cg-mul" data-fx="rise" role="img" aria-label="Fleurs, Feuilles, Ciseaux : motif de feuilles rouges, texte de présentation et palette de couleurs" style="position: relative; width: min(100%, 1320px); aspect-ratio: 2400 / 1350"><img class="lf-r" src="assets/99f8c755224cebc627bcbf543e2e31a4.jpg" alt="" style="position:absolute;left:12.27%;top:10.76%;width:29.78%;height:auto"><img class="lf-g" src="assets/10d04619747500bc22312ea92a74c37a.webp" alt="" style="position:absolute;left:12.27%;top:10.76%;width:29.78%;height:auto"><img src="assets/1a709b9ab0dcde1a1a11fe75e3de77fa.jpg" alt="" style="position:absolute;left:60.98%;top:64.52%;width:26.19%;height:auto"><img class="cg-x" src="assets/a233fe18dbc5c391c46729112672e0a2.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>
+              <div class="lx" data-lx role="group" aria-label="Les neuf variantes du logo Fleurs, Feuilles, Ciseaux : couronne, diminutif et linéaire, chacun en couleur, en blanc sur rouge et en vert sauge">
+                <div class="lx-st">
+                  <div class="lx-l"><div class="lx-row"><div class="lx-k"><div class="lx-cd k0 a"><img src="assets/d11c275071f7955cedaa6ba492a9db82.png" alt="Logo couronne, en couleur" draggable="false" style="width:74%"></div></div><div class="lx-k"><div class="lx-cd k1 a"><img src="assets/103bdb3bb08900dc5ce67e8c59b0cda1.png" alt="Logo couronne, blanc sur rouge" draggable="false" style="width:74%"></div></div><div class="lx-k"><div class="lx-cd k2 a"><img src="assets/7c2e6d596428c012589bd4a30392adf0.png" alt="Logo couronne, vert sauge sur crème" draggable="false" style="width:74%"></div></div></div></div>
+                  <div class="lx-l"><div class="lx-row"><div class="lx-k"><div class="lx-cd k0 b"><img src="assets/3a7d1e57b94b75fdb412860df2ef16c9.png" alt="Logo diminutif, en couleur" draggable="false" style="width:78%"></div></div><div class="lx-k"><div class="lx-cd k1 b"><img src="assets/2e068e538dafd584a9bc4ad02de5a85b.png" alt="Logo diminutif, blanc sur rouge" draggable="false" style="width:78%"></div></div><div class="lx-k"><div class="lx-cd k2 b"><img src="assets/36a80b98d26c75297e6eef9773b9a577.png" alt="Logo diminutif, vert sauge sur crème" draggable="false" style="width:78%"></div></div></div></div>
+                  <div class="lx-l"><div class="lx-col"><div class="lx-k"><div class="lx-cd k0 c"><img src="assets/2de47a831d8db6b02a3c248670868740.png" alt="Logo linéaire, en couleur" draggable="false" style="width:80%"></div></div><div class="lx-k"><div class="lx-cd k1 c"><img src="assets/de341427de2d2beccdf017f2d3eb9d79.png" alt="Logo linéaire, blanc sur rouge" draggable="false" style="width:80%"></div></div><div class="lx-k"><div class="lx-cd k2 c"><img src="assets/42b3a3200732ad13c19bbeede1c2ed55.png" alt="Logo linéaire, vert sauge sur crème" draggable="false" style="width:80%"></div></div></div></div>
+                  <div class="lx-cap"><span>couronne</span><span>diminutif</span><span>linéaire</span></div>
+                </div>
+              </div>
+              
+              
+              <img class="rv" data-fx="veil" style="width: 100%; max-width: 1320px; aspect-ratio: 2400 / 1350; display:block" src="assets/c62d20e7dcdc92e58597c7e7917b6ec4.webp" alt="Étiquettes à ficelle avec le logo couronne en blanc, rouge et vert sauge" draggable="false">
+              <div class="rv cg-mul" data-fx="veil" role="img" aria-label="Cartes de visite à pattern de feuilles et logo couronne" style="position: relative; width: min(100%, 1320px); aspect-ratio: 2400 / 1350"><img src="assets/2e051160ac665f4d133feb9e67a42494.jpg" alt="" style="position:absolute;left:54.53%;top:41.74%;width:39.03%;height:auto"><img class="cg-x" src="assets/20e2ea698ba5a70d0b43d033c2f59cf5.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>
+              <div class="rv" data-fx="rise" style="width: calc(min(100%, 1320px) * 0.86); aspect-ratio: 2170 / 1152; margin: clamp(16px, 3vw, 40px) 0"><img src="assets/786fe97558445fd77abb14bceed13527.webp" alt="Maquette du site FleursFeuillesCiseaux.fr : page d’accueil et logo" class="cg-site" style="display: block; width: 100%; height: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Colgate -->
+      <template data-if="detail.isColgate">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <div class="rv cg-ph" data-fx="veil" role="img" aria-label="Packagings Colgate pastilles naturelles, mise en situation : les yeux de la mascotte suivent le curseur" style="position: relative; width: min(100%, 380px); aspect-ratio: 4 / 5; margin: 0 auto; overflow: hidden"><img src="assets/90571cc9150902cca5b6a1598ee2da54.jpg" alt="" draggable="false" style="display: block; width: 100%; height: 100%; object-fit: cover"><div style="position: absolute; left: 55.4375%; top: 32.05%; width: 5.9375%; height: 5.45%; -webkit-mask-image: url(assets/8de1a7b82ead6e2cb7bc80accfe653f1.png); mask-image: url(assets/8de1a7b82ead6e2cb7bc80accfe653f1.png); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat"><img class="cg-pp" data-cx="950.16" data-cy="710.63" src="assets/938efd47533622242233e75203ee3566.png" alt="" draggable="false" style="position: absolute; left: 33.68%; top: 31.19%; width: 66.32%; height: auto; will-change: transform"></div><div style="position: absolute; left: 58.3125%; top: 37.5%; width: 6.1875%; height: 5.4%; -webkit-mask-image: url(assets/5b892c469339d98ab15d4cc3ac2100c1.png); mask-image: url(assets/5b892c469339d98ab15d4cc3ac2100c1.png); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat"><img class="cg-pp" data-cx="994.15" data-cy="814.4" src="assets/7b6556efb12f09540a477e5969cc9779.png" alt="" draggable="false" style="position: absolute; left: 30.3%; top: 26.85%; width: 63.64%; height: auto; will-change: transform"></div></div>
+              <div class="rv" data-fx="rise" role="img" aria-label="Colgate, dentifrice solide : pastilles à croquer, packaging et direction artistique" style="position: relative; width: calc(min(100%, 1320px) * 1); aspect-ratio: 2400 / 1350; container-type: inline-size"><img class="cg-x" src="assets/85901de5f02f6b4c789d2dc2c8aa5ffd.png" alt="" style="position:absolute;left:0%;top:0%;width:100%;height:100%"><div class="cg-x" style="position:absolute;left:53.4%;top:22.6%;width:23.35%;font-family:'Source Sans 3','Myriad Pro','Segoe UI',sans-serif;font-weight:400;font-size:1.1cqw;line-height:1.42;color:#000;text-align:justify;text-align-last:left;hyphens:none;-webkit-hyphens:none;word-spacing:.02em"><p style="margin:0 0 1.42em">Imagination de la direction artistique d’une nouvelle gamme de dentifrice sous forme de pastilles à croquer Colgate.</p><p style="margin:0 0 1.42em">Grande marque qui s’engage de façon <span style="white-space:nowrap">éco-responsable</span>, ce produit est composé de 0% d’eau. De plus, elle évite les matières premières et les matériaux d’emballages qui consomment le plus de carbone et d’eau.</p><p style="margin:0">L’aspect vegan, biodégradable, recyclable &amp; 100% organique est représenté par les labels mais également par la texture cartonnée du packaging. En mettant en transparence une partie de l’emballage, l’annonceur rassure le consommateur en laissant visible le produit tel qu’il est.</p></div></div>
+              <div class="rv" data-fx="veil" role="img" aria-label="Rendre accessible un dentifrice en pastilles, pour un public jeune" style="width: calc(min(100%, 1320px) * 0.514); aspect-ratio: 1230 / 700"><img class="cg-x" src="assets/264e39aa3c88eec6acd76c0a24d8788e.png" alt="" style="display: block; width: 100%; height: 100%"></div>
+              <div class="rv cg-eyes" data-fx="rise" role="img" aria-label="Petit personnage Colgate dont les yeux suivent le curseur" style="display: block; width: min(100%, 260px); aspect-ratio: 2744 / 1382; position: relative; z-index: 2; margin-top: calc(min(100%, 1320px) * -0.115)"><img src="assets/aff8ee42f88ea01fd730d4c967035be7.webp" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%"><img class="cg-pu" src="assets/90c52baa2962d6e293891d0ef2359652.webp" alt="" draggable="false" style="position:absolute;left:26.64%;top:48.62%;width:15.96%;height:auto"><img class="cg-pu" src="assets/cb4add6634422da4b02836c56189babd.webp" alt="" draggable="false" style="position:absolute;left:52.8%;top:49.49%;width:16%;height:auto"><img class="cg-bl" src="assets/5a8a9d9ce096727ce576052116a0ec64.webp" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%"></div>
+              <div class="rv" data-fx="rise" role="img" aria-label="Palette de couleurs : trois roses chauds, clin d’œil au goût myrtille" style="position: relative; width: calc(min(100%, 1320px) * 0.863); aspect-ratio: 2400 / 1060"><img class="" src="assets/0359c1d9f64ec5d3c0e8846d7d97c883.jpg" alt="" style="position:absolute;left:47.33%;top:11.89%;width:47.33%;height:auto"><img class="cg-x" src="assets/a2547cdaec9f80be8acbc9c0743abf99.png" alt="" style="position:absolute;left:0%;top:0%;width:100%;height:100%"></div>
+              <div class="rv" data-fx="veil" role="img" aria-label="Packaging en carton biodégradable et recyclable : mise en situation et patron" style="position: relative; width: calc(min(100%, 1320px) * 0.883); aspect-ratio: 2400 / 1281"><img class="" src="assets/8747f9b90dc52a1008fb013f360523fb.jpg" alt="" style="position:absolute;left:4.54%;top:17.64%;width:34.17%;height:auto"><img class="cg-pl" src="assets/e4cb24e3df7da79c23bc7a629a55eafe.webp" alt="" style="position:absolute;left:47.08%;top:27.32%;width:49.17%;height:auto"><img class="cg-pd" src="assets/6839a10c4a8ae5de438ec441ce72e34f.webp" alt="" style="position:absolute;left:47.08%;top:27.32%;width:49.17%;height:auto"><img class="cg-x" src="assets/24a37f0cd078da77b13274838dd6cc19.png" alt="" style="position:absolute;left:0%;top:0%;width:100%;height:100%"></div>
+              <img class="rv" data-fx="rise" src="assets/b1195d700b298f107cfb5363d8abbd91.jpg" alt="Affiche Colgate dans un abri de bus : Protège-toi des caries" style="display: block; width: 100%; max-width: 1320px; height: auto; aspect-ratio: 1701 / 1134">
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Ricoré -->
+      <template data-if="detail.isRicore">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <div class="rv rc-fl" data-fx="veil" style="position: relative; width: min(100%, 380px); aspect-ratio: 4 / 5; overflow: hidden; margin: 0 auto"><img src="assets/d87f128e54eb45a9f28f46ae3b3d6291.jpg" alt="Flacons Ricoré sur fond bleu" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"><img class="rc-o1" src="assets/839de5510a8177408a7c78cf57770bbe.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"><img class="rc-o2" src="assets/5b73d80b4b8e68dd659c1d0dc21dbf1b.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></div>
+              <div class="rv" data-fx="rise" style="position: relative; width: 100%; max-width: 1320px; aspect-ratio: 2400 / 1350"><img class="cg-x" src="assets/b1b8f6476dd0c82fa259b4b025a6462c.png" alt="Ricoré, « Un grain de folie » : comment Ricoré peut-elle se réinventer pour toucher les jeunes tout en gardant son authenticité. Branding et direction artistique." style="position:absolute;inset:0;width:100%;height:100%;display:block"><img src="assets/4aa78566eb1e6009d9d7e05fd8df6966.webp" alt="Flacons Ricoré framboise, mangue et citron" style="position:absolute;left:9.844%;top:12.593%;width:38.260%;height:auto;display:block"><img src="assets/53623199a73e837e8eda656b02622792.webp" alt="Logo Ricoré, version jaune" style="position:absolute;left:27.688%;top:62.269%;width:36.246%;height:auto;display:block"><img class="cg-x" src="assets/395d8be2f50775308833aadd5e0ecc89.webp" alt="Logo Ricoré, version noire" style="position:absolute;left:63.934%;top:62.269%;width:36.123%;height:auto;display:block"></div>
+              <div class="rv" data-fx="rise" style="position: relative; width: 100%; max-width: 1320px; aspect-ratio: 2400 / 1350"><img class="cg-x" src="assets/92b508de11f0e8ed40a6c17e00558b32.png" alt="Même base de couleurs que la charte graphique initiale, avec quelques touches contrastantes. Le grain de café, élément central du logo, est mis en valeur." style="position:absolute;inset:0;width:100%;height:100%;display:block"><img src="assets/130e13e0d82c4f5e500fceb1ffd372dc.webp" alt="Palette : #fcdd7, #f9fff3, #3d0d01" style="position:absolute;left:48.375%;top:25.630%;width:40.792%;height:auto;display:block"><img src="assets/185c0557c8f139756340bc7c13b94d89.webp" alt="Grain de café jaune" style="position:absolute;left:48.385%;top:54.593%;width:11.133%;height:auto;display:block"><img src="assets/fc1e9752ff13bc2c1232314d69738290.webp" alt="Grain de café orange" style="position:absolute;left:63.203%;top:54.694%;width:11.133%;height:auto;display:block"><img src="assets/2a78f8ba930ee6d5b3462b1f3abb22ab.webp" alt="Grain de café rose" style="position:absolute;left:76.891%;top:56.565%;width:11.133%;height:auto;display:block"></div>
+              <img class="rv" data-fx="veil" src="assets/fb74b48d03b1024c6eda1a4bf074af22.webp" alt="Trois flacons Ricoré en verre : framboise, mangue, citron, qui tournent en carrousel" style="display:block;width:100%;max-width:1320px;height:auto;aspect-ratio:2000/1128">
+              <div class="rv" data-fx="rise" style="position: relative; width: 100%; max-width: 1320px; aspect-ratio: 2400 / 1350"><img class="cg-x" src="assets/2d598829f9e1056d7b464ea21c35d1ba.png" alt="Le choix du verre permet de privilégier un emballage durable, réutilisable et recyclable. L’installation de distributeurs Ricoré en magasin favoriserait le réemploi des contenants." style="position:absolute;inset:0;width:100%;height:100%;display:block"><div class="rc-fl" role="img" aria-label="Deux flacons Ricoré en lévitation, framboise et mangue" style="position:absolute;left:-1.32%;top:15.5%;width:51.4%;aspect-ratio:2000 / 1600;pointer-events:none"><img class="rc-sh" src="assets/567ffa6457416d7f2ee62f8db88de86b.webp" alt="" draggable="false" style="position:absolute;left:31.85%;top:85.375%;width:51.45%;height:auto;display:block"><img class="rc-j rc-fra" src="assets/2a40efe8e3932c60e18bb2ef744af08b.webp" alt="" draggable="false" style="position:absolute;left:50.35%;top:7.3125%;width:28.95%;height:auto;display:block"><img class="rc-j rc-man" src="assets/eebd93b536cbfc21e2c77562f3da967b.webp" alt="" draggable="false" style="position:absolute;left:20.3%;top:33.375%;width:33.1%;height:auto;display:block"></div><img src="assets/bf9844fd293e218c3d8199c2d22e7c1d.webp" alt="Maquette Instagram Ricoré" style="position:absolute;left:57.292%;top:46.278%;width:35.359%;height:auto;display:block"></div>
+              <img class="rv" data-fx="veil" src="assets/9bc4a44d3d7e41c82131c8e813d94a90.webp" alt="Affiche de métro : Ricoré, osez le grain de folie" style="display:block;width:100%;max-width:1320px;height:auto;aspect-ratio:1864/1047">
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Lulu's : première photo en portrait 4/5, cadrée sur le logo comme la vignette -->
+      <template data-if="detail.isLulus">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <div class="rv" data-fx="veil" style="position: relative; width: min(100%, 380px); aspect-ratio: 4 / 5; overflow: hidden; margin: 0 auto"><img src="assets/b2c43a49174115badfc388e8fbf9a159.jpg" alt="Le menu de Lulu’s : couverture en lin brun, logo doré, posé sur une table en bois" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(48px,9vw,130px);width:100%;margin-top:clamp(56px,9vw,120px)"><figure class="rv rc-fl lu-st" data-fx="rise" style="margin:0;width:min(100%,440px)"><div class="lu-sc" role="button" tabindex="0" aria-label="Carte de Lulu’s : touche pour ouvrir ou fermer, glisse pour tourner" data-out="assets/90812b680a4ab6171b2301449a520ca6.webp" data-in="assets/9cc8129283d2c05d73be06270ec17cd2.webp" style="aspect-ratio:1982 / 1988"><div class="lu-ob"><div class="lu-B"><div class="lu-fc lu-ft"><img src="assets/9cc8129283d2c05d73be06270ec17cd2.webp" alt="Carte de Lulu’s, page de droite" draggable="false" style="width:200%;left:-100%"><u class="lu-px"></u><i class="lu-sn"></i><s class="lu-fs lu-fr"></s><s class="lu-cs"></s></div><div class="lu-fc lu-bk"><img src="assets/90812b680a4ab6171b2301449a520ca6.webp" alt="Carte de Lulu’s, dos" draggable="false" style="width:200%;left:0%"><u class="lu-px"></u><i class="lu-sn"></i></div><b class="lu-ed lu-e1"></b><b class="lu-ed lu-e2"></b><b class="lu-ed lu-e3"></b><b class="lu-ed lu-e4"></b></div><div class="lu-A"><div class="lu-fc lu-ft"><img src="assets/90812b680a4ab6171b2301449a520ca6.webp" alt="Carte de Lulu’s, couverture" draggable="false" style="width:200%;left:-100%"><u class="lu-px"></u><i class="lu-sn"></i><s class="lu-fs lu-fc2"></s></div><div class="lu-fc lu-bk"><img src="assets/9cc8129283d2c05d73be06270ec17cd2.webp" alt="Carte de Lulu’s, page de gauche" draggable="false" style="width:200%;left:0%"><u class="lu-px"></u><i class="lu-sn"></i><s class="lu-fs lu-fl"></s></div><b class="lu-ed lu-e1"></b><b class="lu-ed lu-e2"></b><b class="lu-ed lu-e3"></b><b class="lu-ed lu-e4"></b></div></div><div class="lu-sh"></div></div><figcaption class="lu-cp"><span>la carte · touche pour l’ouvrir</span><button class="lu-bt" type="button" aria-label="Lire Carte de Lulu’s en grand"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></figcaption></figure>
+              <figure class="rv rc-fl lu-st" data-fx="rise" style="margin:0;width:min(100%,350px)"><div class="lu-sc" role="button" tabindex="0" aria-label="Carte Tea Time de Lulu’s : touche pour ouvrir ou fermer, glisse pour tourner" data-out="assets/302b0b66adfc6910848acd6a6a2079d8.webp" data-in="assets/683c33d739496e52ae9711c0de74df6c.webp" style="aspect-ratio:1969 / 2264"><div class="lu-ob"><div class="lu-B"><div class="lu-fc lu-ft"><img src="assets/b116f4e9218470fb15c67a45257d051f.webp" alt="Carte Tea Time de Lulu’s, page de droite" draggable="false" style="width:200%;left:0%"><u class="lu-px"></u><i class="lu-sn"></i><s class="lu-fs lu-fr"></s><s class="lu-cs"></s></div><div class="lu-fc lu-bk"><img src="assets/b116f4e9218470fb15c67a45257d051f.webp" alt="Carte Tea Time de Lulu’s, dos" draggable="false" style="width:200%;left:-100%"><u class="lu-px"></u><i class="lu-sn"></i></div><b class="lu-ed lu-e1"></b><b class="lu-ed lu-e2"></b><b class="lu-ed lu-e3"></b><b class="lu-ed lu-e4"></b></div><div class="lu-A"><div class="lu-fc lu-ft"><img src="assets/9afbc224aedaafc06e33cdcf507eaf45.webp" alt="Carte Tea Time de Lulu’s, couverture" draggable="false" style="width:200%;left:0%"><u class="lu-px"></u><i class="lu-sn"></i><s class="lu-fs lu-fc2"></s></div><div class="lu-fc lu-bk"><img src="assets/9afbc224aedaafc06e33cdcf507eaf45.webp" alt="Carte Tea Time de Lulu’s, page de gauche" draggable="false" style="width:200%;left:-100%"><u class="lu-px"></u><i class="lu-sn"></i><s class="lu-fs lu-fl"></s></div><b class="lu-ed lu-e1"></b><b class="lu-ed lu-e2"></b><b class="lu-ed lu-e3"></b><b class="lu-ed lu-e4"></b></div></div><div class="lu-sh"></div></div><figcaption class="lu-cp"><span>tea time · touche pour l’ouvrir</span><button class="lu-bt" type="button" aria-label="Lire Carte Tea Time de Lulu’s en grand"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></figcaption></figure></div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Pommery -->
+      <template data-if="detail.isPommery">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <img class="rv" data-fx="veil" src="assets/0151bf2e37536535da47898a61014ecc.webp" alt="Pot de moutarde Pommery aux figues, tartine et cuillère sur fond violet" style="display: block; width: min(100%, 380px); aspect-ratio: 4 / 5; object-fit: cover; margin: 0 auto">
+              <div class="pm">
+                <div class="pm-t">
+                  <div class="rv" data-fx="left"><img class="cg-x" src="assets/56bf334dec62b09145fd432ce0f3841b.png" alt="Pommery, Moutarde de Meaux" style="width:calc(var(--u)*693)"></div>
+                  <div class="rv" data-fx="rise" style="--d:.15s"><img class="cg-x" src="assets/36ac88aa401ebe8859eb42d49c4b9b53.png" alt="Photographie, édition et montage" style="width:calc(var(--u)*374)"></div>
+                </div>
+                <div class="pm-row">
+                  <div class="pm-ph rv" data-fx="veil"><img src="assets/5e8bec5c8ac766a0f70fb173e9fa7e16.webp" alt="Pots de moutarde Pommery sur fond pêche"></div>
+                  <div class="pm-tx"><div class="rv" data-fx="rise" style="--d:.12s"><img class="cg-x" src="assets/e636aaeafae06e2033cb9245903e0212.png" alt="Travail créatif pour la marque de Moutarde Pommery : mise en valeur des produits à travers des photos packshot en studio, et réalisation de courtes vidéos destinées aux réseaux sociaux." style="width:calc(var(--u)*575)"></div></div>
+                </div>
+              </div>
+              <img class="rv" data-fx="veil" src="assets/e4dde70eec28ab3e98be5b6c390a7fce.gif" alt="Pot de moutarde Pommery à l’estragon entouré de feuilles d’estragon qui volent" style="display:block;width:100%;max-width:1320px;height:auto;aspect-ratio:1984/1323">
+              <div class="pm">
+                <div class="pm-bk">
+                  <div class="pm-tx"><div class="rv" data-fx="rise" style="--d:.12s"><img class="cg-x" src="assets/0d6948e61062349ebd6b9dbcf2a703ec.png" alt="Édition d’un livre de recettes et création d’une iconographie propre à la marque, en versions française et anglaise, chaque recette accompagnée de sa photographie dédiée." style="width:calc(var(--u)*574)"></div></div>
+                  <div class="bk rv" data-fx="rise" data-bk>
+                    <div class="bk-st"><div class="bk-s on" data-t="Conchiglionis d’artichauts"><div class="bk-l"><img src="assets/93eb74deb606666c5862460f511e4efa.webp" alt="Conchiglionis d’artichauts : page de couverture de la recette" loading="lazy"></div><div class="bk-r"><img src="assets/0d3519eff84d49048ff167165eed1f0b.webp" alt="Conchiglionis d’artichauts : ingrédients et déroulé de la recette" loading="lazy"></div></div><div class="bk-s" data-t="Socca"><div class="bk-l"><img src="assets/0d74d1825767aa1394db91b1a208d48c.webp" alt="Socca : page de couverture de la recette" loading="lazy"></div><div class="bk-r"><img src="assets/64088bca6daa79fbf9e26f347336148c.webp" alt="Socca : ingrédients et déroulé de la recette" loading="lazy"></div></div><div class="bk-s" data-t="Panini aux tomates confites, procciuto et mozzarella"><div class="bk-l"><img src="assets/115b040ee569408149d800597b203ecb.webp" alt="Panini aux tomates confites, procciuto et mozzarella : page de couverture de la recette" loading="lazy"></div><div class="bk-r"><img src="assets/8f2dd8cc6a685ef7644e2d00180877ca.webp" alt="Panini aux tomates confites, procciuto et mozzarella : ingrédients et déroulé de la recette" loading="lazy"></div></div></div>
+                    <div class="bk-bar"><button type="button" class="bk-nav" data-bk-d="-1" aria-label="Recette précédente">←</button><span class="bk-n">Conchiglionis d’artichauts · 1 / 3</span><button type="button" class="bk-nav" data-bk-d="1" aria-label="Recette suivante">→</button></div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:clamp(24px,4vw,48px)">
+                  <div class="pm-duo">
+                    <div class="pm-ph rv" data-fx="left"><img src="assets/cee8031a84552cc0109f264006eb31e2.webp" alt="Pot de moutarde Pommery au miel et aux épices, roquette et tartine au premier plan"></div>
+                    <div class="pm-ph rv" data-fx="right" style="--d:.12s"><img src="assets/ec474d2aae4ef842bf72b0d6f51df61c.webp" alt="Trois pots de moutarde Pommery sur fond terracotta"></div>
+                  </div>
+                  <div class="rv" data-fx="rise"><img class="cg-x" src="assets/c82dafd357be99fb7bae3bc2a4acae21.png" alt="Réalisation de courtes vidéos et création de contenus graphiques pour les réseaux sociaux de Moutarde de Meaux Pommery." style="width:calc(var(--u)*579)"></div>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/ad091cd8cb44adbeea9eb3158fe95bec.mp4" poster="assets/d8a7ecd9b9a8d42b41939ed94e8319cd.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Recette d’aubergine rôtie à la moutarde Pommery"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">pommery · réseaux sociaux</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">l’aubergine à la moutarde</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/79bd62adff2832d1bcb2476e9353f1be.mp4" poster="assets/5a0e4ea54eadd72ddd199f46ff64bd9f.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Recette de croque à la moutarde Pommery"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">pommery · réseaux sociaux</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">le croque à la moutarde</h2>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Run -->
+      <template data-if="detail.isRun">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col rn-sc" style="align-items: center; overflow-x: clip">
+              <img class="rv" data-fx="veil" src="assets/28f8a322297a89e7546d66f789af39a9.webp" alt="Fraises et logo Run" style="display: block; width: min(100%, 300px); aspect-ratio: 9 / 16; object-fit: cover; object-position: 50% 50%; margin: 0 auto">
+              <div class="rv" data-fx="pop" style="width: min(46%, 190px)"><img class="rn-logo" src="assets/70c7c772d9026b7820464ab5f6a62b52.png" alt="Logo Run by JoRun" style="display: block; width: 100%; height: auto"></div>
+              <div style="display: flex; flex-direction: column; gap: 22px; align-items: center">
+                <p class="rn-txt rv" data-fx="rise">Travail de photographie culinaire, de direction artistique et de design packaging.</p>
+                <p class="rn-txt rv" data-fx="rise" style="--d: .15s">Mise en valeur de l’identité visuelle de la boulangerie pâtisserie à travers des visuels bruts et chaleureux. Création de contenus destinés aux réseaux sociaux et à la communication print.</p>
+              </div>
+              <div class="rv" data-fx="veil" style="width: min(100%, 420px); margin: 0 auto"><img src="assets/36f1204450f5f4b24a556dc7c85e4d4f.webp" alt="Animation : tarte, éclair et tartelette meringuée en stickers" style="display: block; width: 100%; height: auto; aspect-ratio: 2 / 1"></div>
+              <section class="vh" data-vh style="margin: clamp(24px,4vw,56px) 0"><div class="vh-st"><div class="vh-sc"><img class="vh-c" src="assets/560cb32435eff42fa70882d7e99fa9b1.jpg" alt="Pâtisserie Run : tartelette en forme de fleur, pétales de chocolat rouge" draggable="false"><img class="vh-c" src="assets/983053300d989405d7ec23761d421359.jpg" alt="Éclair et mille-feuille Run sur assiette" draggable="false"><img class="vh-c" src="assets/1e57ab4aaaf8c34f5f14f6b602a9bffc.jpg" alt="Tartelette aux framboises et son reflet" draggable="false"><img class="vh-c" src="assets/130a3a86aa77f5cda2bc983ebbc64ec5.jpg" alt="Croquembouche Run sur fond noir" draggable="false"><img class="vh-c" src="assets/151d8de23bc5b4e1be452e1e42a7703f.jpg" alt="Éclair au chocolat et noisette dorée à la feuille" draggable="false"><img class="vh-c" src="assets/01570a36646cddc5cb90f36537c66702.jpg" alt="Mille-feuille vanille poudré de sucre glace" draggable="false"><img class="vh-c" src="assets/9bda6569a8da1572588798d61f04e43d.jpg" alt="Trio de tartelettes fraise, meringue, framboise" draggable="false"><img class="vh-c" src="assets/75f6bce8aa27e2ce333cd57888dcf02d.jpg" alt="Entremets glacé rose en préparation" draggable="false"><img class="vh-c" src="assets/2b69272d0917059ff28b0f17360e7ebd.jpg" alt="Pique-nique pâtissier et fleurs" draggable="false"><img class="vh-c" src="assets/43507ead0e796953502d727ac7492ef3.jpg" alt="Éclair chocolat noisette" draggable="false"><img class="vh-c" src="assets/989444bd8cf4b7dcc19ce0947ed9cb5b.jpg" alt="Part de tarte à la framboise sur fond rouge" draggable="false"><img class="vh-c" src="assets/4514e6a4e8d91427a46c62a486a6e11d.jpg" alt="Éclair chocolat noisette sur nappe ensoleillée" draggable="false"><img class="vh-c" src="assets/413e647837ceefe326aa4340b26822da.jpg" alt="Tartelette meringuée" draggable="false"></div><div class="vh-h">glisse pour accélérer ↔</div></div></section>
+              <div class="pk"><div class="pk-st">
+                <div class="pk-l pk-a"><img src="assets/91a226b0ad29a9c4e52938d09a510713.jpg" alt="Patron du coffret Bonne Année Run : face avant, côtés, dos, rabats et languette de collage"></div>
+                <div class="pk-l pk-b"><img src="assets/9a12c94370765ae4d5c4dd066ca1e6d9.jpg" alt="Coffret Run Bonne Année, maquette"></div>
+                <span class="pk-c pk-a">le patron</span><span class="pk-c pk-b">le packaging</span>
+              </div></div>
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/3300a831c986d4dfec8682d36d670e0c.mp4" poster="assets/f0d3cac644e05ad3d0b27608560b537c.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Dressage d’une tarte aux fraises"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">réseaux sociaux · atelier</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">la tarte aux fraises</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/dbc5415fb2197c07c43ee24617385ee8.mp4" poster="assets/d75b10b4132e67995391f42753d92405.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Glaçage miroir chocolat sur des entremets"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">réseaux sociaux · atelier</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">le glaçage miroir</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/a3926204a3fbd3cbb165037ac31d7054.mp4" poster="assets/b6af5cf17b31a51c50c025986dbf943f.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Coulis de framboise versé sur des tartelettes"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">réseaux sociaux · atelier</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">le coulis de framboise</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/68b66042f4f53c8dbc2c0dfdc0ce9deb.mp4" poster="assets/9186d2d9d5d522b9a239a31a2a6b48b7.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Glaçage coulé sur un entremets rose"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">réseaux sociaux · atelier</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">le glaçage en coulée</h2>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet Armani Caffè : image d'ouverture puis les vidéos -->
+      <template data-if="detail.isArmani">
+        <div class="p6-root">
+          <div class="p6" style="padding-bottom: clamp(140px, 20vw, 320px)">
+            <div class="p6-col" style="align-items: center; overflow-x: clip">
+              <div class="rv" data-fx="iris" style="width: min(100%, 360px); aspect-ratio: 706 / 916; overflow: hidden; margin: 0 auto"><img src="assets/b77b70f15296dd472fd7eb7b89330df4.jpg" alt="Emporio Armani Caffè : dessert au chocolat posé avec une pince, logo" style="display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.035)"></div>
+
+              <p class="p6-txt rv" data-fx="rise" style="display: block; width: min(100%, 440px); margin: clamp(20px, 3vw, 36px) auto clamp(8px, 2vw, 24px); font-size: clamp(13px, 1.05vw, 14.5px); line-height: 1.65; color: var(--muted); text-align: center; text-align-last: center; hyphens: none; text-wrap: balance">Monteuse et assistante de production audiovisuelle pour Armani Ristorante Paris.</p>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/ed501df9d9aeac348b96920d53976567.mp4" poster="assets/90796b45c4c263b60a0108526b476d72.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Le raviolo roulé du chef Massimo Tringali"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">massimo tringali</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">le raviolo roulé</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/ac0e111fbeffe74cdcb1d9dafa8378b0.mp4" poster="assets/eb38746ddaff6e4a997ff9fcaebb2d15.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Recette d’été du chef Massimo Tringali"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">massimo tringali</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">une recette pour prolonger l’été</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/07956b5da00f9871ba9a40c5a83938b8.mp4" poster="assets/56f7aaada5b281947b3b9a01448f6bec.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Dîner de la Saint-Sylvestre à l’Armani Ristorante"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">massimo tringali</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">le dîner de la saint-sylvestre</h2>
+                </div>
+              </div>
+
+              <div class="av rev">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/7f450261ba534fb144c93837aff6874b.mp4" poster="assets/d4d5780faf898764877416abfd50295a.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Astuce du chef pour un risotto réussi"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">massimo tringali</p>
+                  <h2 class="rv" data-fx="right" style="--d: .1s">l’astuce du chef : un risotto réussi</h2>
+                </div>
+              </div>
+
+              <div class="av">
+                <div class="av-media rv" data-fx="clip">
+                  <div class="vf"><video src="assets/098e06fc3f6f375c08fe9067e754239f.mp4" poster="assets/ee17d6845039a7c4d843e6bf27d683b1.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Astuce du chef pour une cuisson al dente"></video></div>
+                </div>
+                <div class="av-cap">
+                  <p class="k rv" data-fx="rise">massimo tringali</p>
+                  <h2 class="rv" data-fx="left" style="--d: .1s">l’astuce du chef : la cuisson al dente</h2>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Page projet 6CLIC : même ordre que la capture de référence -->
+      <template data-if="detail.isSix">
+        <div class="p6-root">
+          <div class="p6">
+            <div class="p6-col">
+
+              <!-- GIF centré, au format portrait de l'affiche -->
+              <img class="rv" data-fx="iris" src="assets/723d24149570a1c0e8ca986f83a66dd0.gif" alt="6CLIC : mannequin au bob en tricot sur fond jaune, animation" style="display: block; width: min(100%, 360px); aspect-ratio: 453 / 696; object-fit: cover; object-position: 91% 50%; margin: 0 auto">
+
+              <!-- Texte et image en alternance, 2 colonnes (1 seule sur mobile) -->
+              <div class="p6-grid">
+
+                <div class="p6-cell rv" data-fx="rise" style="grid-column: 1 / -1">
+                  <div class="hs hs6" style="position: relative; width: 100%; aspect-ratio: 1366 / 768; overflow: hidden">
+                    <img src="assets/4c8f2eb56693225c40791efd1760d211.webp" alt="Mannequin en tricot de chutes de tissu sur fond bleu, un second visage à lunettes turquoise perce le papier" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+                    <img class="hp hp-scarf" src="assets/c20d09529e1d56e55d71238f2aa35d18.webp" alt="Foulard rouge, déplaçable" draggable="false">
+                    <img class="hp hp-glasses2" src="assets/71d899c8555db68a214c3bb7f89c7432.webp" alt="Lunettes turquoise du visage, déplaçables" draggable="false" style="animation-delay: -3.3s">
+                  </div>
+                  <div>
+                    <p class="p6-h1">workshop</p>
+                    <p class="p6-h2">6clic</p>
+                    <p class="p6-h2">boucler la boucle</p>
+                  </div>
+                </div>
+                <div class="p6-txt rv" data-fx="left">
+                  <p>{{ detail.desc1 }}</p>
+                  <p>{{ detail.desc2 }}</p>
+                </div>
+                <img class="p6-last" src="assets/736c645fba3679cea8d2d0c93ecd95d9.jpg" alt="Gros plan du mannequin qui bâille sur fond jaune" style="grid-column: 1 / -1; display: block; width: 100%; height: auto; border-radius: 4px">
+
+                <div class="p6-txt rv" data-fx="right">
+                  <p>Icône du monde créatif, « Toilet Paper » s’impose avec un style décalé et complexe, n’ayant pas peur de choquer.</p>
+                  <p>Dans cette même énergie, j’ai imaginé une collection pleine de peps, de couleurs vives et de désinvolture.</p>
+                  <p>La charte graphique dégage de forts contrastes et des teintes franches, presque criardes. Le but étant de représenter une émotion à travers des tissus oubliés.</p>
+                </div>
+                <div class="p6-sw rv" data-fx="skew">
+                  <div style="background: #F3D949; color: #0068F8">#f3d949</div>
+                  <div style="background: #CE090C; color: #F3D949">#ce090c</div>
+                  <div style="background: #0068F8; color: #CE090C">#0068f8</div>
+                </div>
+
+                <div class="p6-logo rv" data-fx="pop" style="grid-column: 1 / -1">
+                  <svg viewBox="0 0 160 160" role="img" aria-label="Logo 6CLIC : un disque dont le quart supérieur droit manque" style="width: min(100%, 260px); height: auto; display: block">
+                    <g stroke="#C9CCD1" stroke-width="0.6" fill="none">
+                      <line x1="8" y1="30" x2="152" y2="30"></line>
+                      <line x1="8" y1="130" x2="152" y2="130"></line>
+                      <line x1="30" y1="8" x2="30" y2="152"></line>
+                      <line x1="130" y1="8" x2="130" y2="152"></line>
+                    </g>
+                    <path d="M80 30 A50 50 0 1 0 130 80 L80 80 Z" fill="#1E1E1E" style="fill: var(--fg, #1E1E1E)"></path>
+                  </svg>
+                </div>
+                <div class="p6-txt rv" data-fx="left" style="grid-column: 1 / -1; justify-self: center; margin-top: clamp(48px, 7vw, 110px); margin-bottom: calc(var(--row) - var(--sec) - clamp(48px, 7vw, 110px))">
+                  <p>« 6clic » tire son nom du mot cycle, en référence à la nature cyclique du recyclage.</p>
+                  <p>Redonner vie à des vêtements et à des chutes de tissu oubliés à travers une collection haute en couleurs.</p>
+                  <p>Le logo, de forme circulaire, symbolise le temps et le renouvellement. Il évoque le cycle perpétuel de transformation, à la manière d’un camembert graphique en mouvement.</p>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo rouge pleine largeur -->
+          <img class="rv" data-fx="clip" src="assets/75d072f5d6c94c8a9dda1197844df4f9.jpg" alt="Mannequin allongé sur un fond de tissus rouges, bob imprimé feuillage et pull tricoté multicolore" style="display: block; width: 100%; height: auto; margin-top: var(--sec)">
+
+          <!-- Workshop : stand, photo floue, Instagram -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 32px; padding: var(--sec) clamp(20px, 4vw, 56px) 0; box-sizing: border-box">
+            <p class="just rv" data-fx="left" style="margin: 0; width: min(100%, 440px); font-size: clamp(13px, 1.05vw, 14.5px); line-height: 1.65">« 6clic » présentée et gagnante du concours du workshop.</p>
+            <div style="width: 100%; max-width: 1320px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-end">
+              <img class="rv" data-fx="left" src="assets/5ed17a3bb16bb65a55c710592e176fd4.jpg" alt="Stand du workshop : mannequin, affiches de la série photo et formes colorées au mur" style="flex: 0 1 380px; min-width: 0; max-width: 100%; height: auto; display: block">
+              <img class="rv" data-fx="clip" src="assets/6dd90355bad13d5cbd577b56f4ce6528.jpg" alt="Portrait flou du mannequin sur fond rouge, avec le logo 6CLIC" style="--d: .15s; flex: 0 1 320px; min-width: 0; max-width: 100%; height: auto; display: block">
+              <img class="rv" data-fx="right" src="assets/c2f2a8c08e72c1feb52a81d440ff854a.png" alt="Compte Instagram 6_clic affiché sur un téléphone" style="--d: .3s; flex: 0 1 220px; min-width: 0; max-width: 100%; height: auto; display: block">
+            </div>
+          </div>
+
+        </div>
+      </template>
+
+      <!-- Page projet Blue : même ordre que la capture de référence -->
+      <template data-if="detail.isBlue">
+        <div class="pb-root">
+
+          <!-- Colonne centrale : les blocs s'empilent sans espace -->
+          <div class="pb-stack">
+            <div class="rv" data-fx="pop" style="width: min(100%, 360px); margin: 0 auto; aspect-ratio: 3 / 4; background: #FFF8E5; overflow: hidden"><img src="assets/39e1b8d4190794d9ffac33af3c459703.jpg" alt="Logo BLUE American Canteen noir sur fond crème" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%"></div>
+            <img class="rv" data-fx="left" src="assets/658395638e1014563ad5d04f17dcbe5e.jpg" alt="Identité, direction artistique et illustration : texte de présentation de Blue by Levi’s">
+            <img class="rv" data-fx="right" src="assets/eb0a4c005fcb30956938c8618c555727.jpg" alt="Logo BLUE sur fond rouge et vitrine du restaurant">
+            <div class="rv" data-fx="skew" style="position: relative; width: 100%; aspect-ratio: 1700 / 496; background: #FFF8E5" role="group" aria-label="Formes noires organiques : 16 formes à déplacer">
+              <img class="dg" src="assets/d0aa1cae2f4c96fd5d9c7ee1d643c1ff.webp" alt="Forme noire 1, déplaçable" draggable="false" style="position: absolute; left: 5.118%; top: 24.597%; width: 6.353%; height: auto">
+              <img class="dg" src="assets/bf6a6d4930f2ebf4489b90ae3994e72c.webp" alt="Forme noire 2, déplaçable" draggable="false" style="position: absolute; left: 15.294%; top: 20.766%; width: 6.941%; height: auto">
+              <img class="dg" src="assets/cbfcc71679005db540b515529dad3249.webp" alt="Forme noire 3, déplaçable" draggable="false" style="position: absolute; left: 26.118%; top: 21.976%; width: 9.176%; height: auto">
+              <img class="dg" src="assets/c986fdc24781dbe107add47bdfc07436.webp" alt="Forme noire 4, déplaçable" draggable="false" style="position: absolute; left: 39.176%; top: 19.960%; width: 6.118%; height: auto">
+              <img class="dg" src="assets/dc55a8f6bb08bb7e02db72c42660beb3.webp" alt="Forme noire 5, déplaçable" draggable="false" style="position: absolute; left: 4.294%; top: 55.645%; width: 7.941%; height: auto">
+              <img class="dg" src="assets/781efa02b1b882c06ad7b964ace86976.webp" alt="Forme noire 6, déplaçable" draggable="false" style="position: absolute; left: 15.765%; top: 60.282%; width: 8.471%; height: auto">
+              <img class="dg" src="assets/7a4822e6bdb75876daecf7f327a2e369.webp" alt="Forme noire 7, déplaçable" draggable="false" style="position: absolute; left: 27.824%; top: 50.605%; width: 5.824%; height: auto">
+              <img class="dg" src="assets/1c12ce9d2542381174433972d3f30ce6.webp" alt="Forme noire 8, déplaçable" draggable="false" style="position: absolute; left: 37.176%; top: 49.798%; width: 8.000%; height: auto">
+              <img class="dg" src="assets/ecc0c5407696f327d7bfce7fbe776ec7.webp" alt="Forme noire 9, déplaçable" draggable="false" style="position: absolute; left: 56.118%; top: 18.750%; width: 5.647%; height: auto">
+              <img class="dg" src="assets/7cb5bb8bef921560b13747ab1abbfdc2.webp" alt="Forme noire 10, déplaçable" draggable="false" style="position: absolute; left: 64.706%; top: 15.323%; width: 8.412%; height: auto">
+              <img class="dg" src="assets/6f54d34b5321301242ec511ad44110e6.webp" alt="Forme noire 11, déplaçable" draggable="false" style="position: absolute; left: 76.059%; top: 15.524%; width: 5.294%; height: auto">
+              <img class="dg" src="assets/757a0c18bfa337c9347897e789677fb9.webp" alt="Forme noire 12, déplaçable" draggable="false" style="position: absolute; left: 84.294%; top: 10.282%; width: 9.706%; height: auto">
+              <img class="dg" src="assets/6c0461aed9f4441333e1ea329cf685a7.webp" alt="Forme noire 13, déplaçable" draggable="false" style="position: absolute; left: 56.118%; top: 52.218%; width: 6.412%; height: auto">
+              <img class="dg" src="assets/0e05e3a96d3ffb3d4168ed74ce3766d3.webp" alt="Forme noire 14, déplaçable" draggable="false" style="position: absolute; left: 66.235%; top: 51.815%; width: 6.706%; height: auto">
+              <img class="dg" src="assets/ee0fb1962707250fd566eff3e8ba4d8c.webp" alt="Forme noire 15, déplaçable" draggable="false" style="position: absolute; left: 76.706%; top: 54.435%; width: 6.588%; height: auto">
+              <img class="dg" src="assets/1b378134e1ef7cf10fd40e95ae3bb3b7.webp" alt="Forme noire 16, déplaçable" draggable="false" style="position: absolute; left: 87.000%; top: 49.597%; width: 7.059%; height: auto">
+            </div>
+            <div class="rv" data-fx="clip" style="position: relative; width: 100%; aspect-ratio: 1700 / 930; background: #FFF8E5" role="group" aria-label="Photos découpées dans les formes du logo : 8 formes à déplacer">
+              <img class="dg" src="assets/41b9cf12a19a561ee11921b164937d95.webp" alt="Forme photo 1, déplaçable" draggable="false" style="position: absolute; left: 11.235%; top: 18.925%; width: 10.882%; height: auto">
+              <img class="dg" src="assets/e76c87ac37a9cce86a448635c8ff38be.webp" alt="Forme photo 2, déplaçable" draggable="false" style="position: absolute; left: 28.824%; top: 15.161%; width: 16.353%; height: auto">
+              <img class="dg" src="assets/9e4f16b3ac50299e122db473c91dfa3d.webp" alt="Forme photo 3, déplaçable" draggable="false" style="position: absolute; left: 52.000%; top: 15.484%; width: 10.059%; height: auto">
+              <img class="dg" src="assets/4f9593412ae98700ee3681773af7ecba.webp" alt="Forme photo 4, déplaçable" draggable="false" style="position: absolute; left: 68.824%; top: 9.892%; width: 19.765%; height: auto">
+              <img class="dg" src="assets/93973ca8f1941912e81a9a3fe3461a7f.webp" alt="Forme photo 5, déplaçable" draggable="false" style="position: absolute; left: 11.235%; top: 54.301%; width: 11.294%; height: auto">
+              <img class="dg" src="assets/c207905e81dda7525a09fd1b142da55f.webp" alt="Forme photo 6, déplaçable" draggable="false" style="position: absolute; left: 31.471%; top: 53.871%; width: 12.941%; height: auto">
+              <img class="dg" src="assets/8d4e36676b92504293d6fc1b54b7fcdf.webp" alt="Forme photo 7, déplaçable" draggable="false" style="position: absolute; left: 53.412%; top: 56.774%; width: 12.765%; height: auto">
+              <img class="dg" src="assets/f8d825bd67191ef38c3b7e1f6f38a6ed.webp" alt="Forme photo 8, déplaçable" draggable="false" style="position: absolute; left: 75.059%; top: 51.613%; width: 13.529%; height: auto">
+            </div>
+            <img class="rv" data-fx="rise" src="assets/c704ccd9d7ce567193963af4c02b2ecc.jpg" alt="Menus imprimés BLUE sur fond rouge">
+            <img class="rv" data-fx="right" src="assets/1811789aaa10c88164ba61a37bcc7527.jpg" alt="Maquette du site web Blue">
+            <img class="rv" data-fx="left" src="assets/55eebe7951ff56314373453f8dcfa2b9.jpg" alt="Illustrations noires d’objets de cuisine">
+          </div>
+
+          <!-- Grille de 12 photos -->
+          <div class="pb-grid">
+            <img class="rv" data-fx="rise" style="--d: 0.00s" src="assets/dbfc18ebf04e7a19449e316b622a0ffb.jpg" alt="Poêle de macaronis au fromage">
+            <img class="rv" data-fx="pop" style="--d: 0.12s" src="assets/0e722de0aee24935fa52dcbba7834410.jpg" alt="Applique chromée vue à travers une fenêtre">
+            <img class="rv" data-fx="rise" style="--d: 0.24s" src="assets/9fc71e9b493bac30a827b21172dbbdf8.jpg" alt="Pain de viande et purée">
+            <img class="rv" data-fx="rise" style="--d: 0.00s" src="assets/3fb2b59553c53dd6d3632625944f5679.jpg" alt="Affiche crème Bon. Brut. Blue.">
+            <img class="rv" data-fx="pop" style="--d: 0.12s" src="assets/ba67d7572f94d99ed4b39de5fdb15676.jpg" alt="Affiche noire Bon. Brut. Blue.">
+            <img class="rv" data-fx="rise" style="--d: 0.24s" src="assets/a3e7c5b67ee862466fb322b14ce3e534.jpg" alt="Affiche rouge Le brut">
+            <img class="rv" data-fx="rise" style="--d: 0.00s" src="assets/092a52c71d298608c52e2d7bbed66fe9.jpg" alt="Tote bag Blue sur une chaise">
+            <img class="rv" data-fx="pop" style="--d: 0.12s" src="assets/3e1ab7ed1c78e2f995a2126747a4167e.jpg" alt="T-shirt crème imprimé Blue">
+            <img class="rv" data-fx="rise" style="--d: 0.24s" src="assets/74352af5634b1455b9ab9671ee28a1fc.jpg" alt="Carte Blue sur un nuancier rouge">
+            <img class="rv" data-fx="rise" style="--d: 0.00s" src="assets/c720ea0286e35d61a7acee55674b789b.jpg" alt="Menu Blue dans un pot à couverts">
+            <img class="rv" data-fx="pop" style="--d: 0.12s" src="assets/2865b5c703ae2210c9d5eca49eed72d9.jpg" alt="Luminaire chromé au plafond">
+            <img class="rv" data-fx="rise" style="--d: 0.24s" src="assets/0b897f49343e3c5a21261dd6a1114a1f.jpg" alt="Salle du restaurant avec tables rouges">
+          </div>
+
+        </div>
+      </template>
+      <div style="display: flex; justify-content: space-between; gap: 12px; padding: 20px clamp(20px, 5vw, 72px) 32px">
+        <button type="button" data-on-click="detail.prev" style="cursor: pointer; min-height: 48px; padding: 0 24px; border: 1.5px solid var(--fg); border-radius: 999px; background: transparent; color: var(--fg); font-size: 17px; font-weight: 500">← Précédent</button>
+        <button type="button" data-on-click="detail.next" style="cursor: pointer; min-height: 48px; padding: 0 24px; border: 1.5px solid var(--fg); border-radius: 999px; background: transparent; color: var(--fg); font-size: 17px; font-weight: 500">Suivant →</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Bandeau mouvant -->
+  <div id="mq" class="mq rv" data-fx="skew" aria-hidden="true">
+    <div class="mq-in"><span class="o">photographie</span><i></i><span class="f">graphisme</span><i></i><span class="o">filmographie</span><i></i><span class="f">photographie</span><i></i><span class="o">graphisme</span><i></i><span class="f">filmographie</span><i></i><span class="o">photographie</span><i></i><span class="f">graphisme</span><i></i><span class="o">filmographie</span><i></i></div>
+  </div>
+
+
+  <!-- À propos -->
+  <section id="apropos" style="padding: 24px clamp(20px, 5vw, 72px) 96px; display: flex; flex-wrap: wrap; gap: 48px; justify-content: center">
+    <div class="rv" data-fx="iris" style="flex: 1 1 300px; min-width: 0; max-width: 380px">
+      <div style="aspect-ratio: 1 / 1; max-width: 100%; background: var(--line2); clip-path: url(#c-quatre); overflow: hidden">
+        <img src="assets/4f3a5018a4e1037f9a5ccbe59e8cd459.jpg" alt="Portrait de Camille Gomez en noir et blanc" style="width: 100%; height: 100%; object-fit: cover; display: block">
+      </div>
+    </div>
+    <div style="flex: 2 1 420px; min-width: 0; max-width: 640px; display: flex; flex-direction: column; gap: 24px">
+      <h2 class="rv" data-fx="clip" style="--d: .1s; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: -0.03em">À propos</h2>
+      <p class="rv" data-fx="left" style="--d: .3s; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted)">Camille Gomez</p>
+      <p class="rv" data-fx="left" style="--d: .42s; margin: 0; font-size: 22px; line-height: 1.45">Paris</p>
+      <p class="rv" data-fx="left" style="--d: .54s; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted)">Outils : Photoshop · Premiere Pro · Lightroom · InDesign · Illustrator</p>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- Contact -->
+  <section id="contact" style="position: relative; z-index: 2; margin-top: -32px; border-radius: 32px 32px 0 0; padding: 96px clamp(20px, 5vw, 72px) 40px; background: #B6F500; color: #141517; display: flex; flex-direction: column; gap: 56px">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <p class="rv" data-fx="left" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase">Un projet en tête ?</p>
+      <h2 class="rv" data-fx="clip" style="--d: .15s; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(32px, 6vw, 88px); line-height: 1; letter-spacing: -0.04em; overflow-wrap: anywhere"><a href="mailto:camillegomez1501@gmail.com" style="color: inherit">camillegomez1501@gmail.com</a></h2>
+    </div>
+    <div class="rv" data-fx="rise" style="--d: .3s; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 32px">
+        <a href="https://www.instagram.com/cami.ette" style="color: inherit; text-decoration: underline">Instagram @cami.ette</a>
+        <span>LinkedIn Camille Gomez</span>
+      </div>
+      <span>© 2026 Camille Gomez · cämi</span>
+    </div>
+  </section>
+
+</div>
+</template>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
