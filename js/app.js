@@ -711,7 +711,7 @@ class Component extends DCLogic {
         const r = o.el.getBoundingClientRect();
         let p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2);
         p = Math.max(-1.2, Math.min(1.2, p));
-        if (reduce) p = 0;
+        if (reduce || window.innerWidth < 700) p = 0;   /* téléphone : pas d'effet de flottement au scroll */
         o.cur = o.cur === null ? p : o.cur + (p - o.cur) * 0.12;
         o.el.style.setProperty('--rp', o.cur.toFixed(3));
         o.el.style.setProperty('--ra', Math.abs(o.cur).toFixed(3));
@@ -881,13 +881,23 @@ class Component extends DCLogic {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const L = [];
+    /* téléphone : pas de glisser ni de rotation automatique, mais des flèches ‹ › */
+    const isMob = () => (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 700;
     const setup = () => {
       document.querySelectorAll('.vh:not([data-ok])').forEach((el) => {
         el.setAttribute('data-ok', '1');
         const st = el.querySelector('.vh-st'), sc = el.querySelector('.vh-sc');
-        const o = { el, st, sc, on: true, sp: 0, extra: 0, down: false, moved: 0, lx: 0, last: 0, tx: 0, cx: 0 };
+        const o = { el, st, sc, on: true, sp: 0, extra: 0, down: false, moved: 0, lx: 0, last: 0, tx: 0, cx: 0, mob: isMob(), idx: 0, tgt: null };
         if ('IntersectionObserver' in window) new IntersectionObserver((e) => { o.on = e[0].isIntersecting; }, { rootMargin: '100px' }).observe(el);
-        st.addEventListener('pointerdown', (e) => { o.down = true; o.moved = 0; o.lx = e.clientX; o.extra = 0; st.classList.add('dg'); try { st.setPointerCapture(e.pointerId); } catch (_) {} });
+        if (o.mob) {
+          el.classList.add('vh-mob');
+          const mk = (cls, label, txt, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vh-btn ' + cls; b.setAttribute('aria-label', label); b.textContent = txt; b.addEventListener('click', (e) => { e.stopPropagation(); go(d); }); st.appendChild(b); return b; };
+          const cnt = document.createElement('div'); cnt.className = 'vh-cnt'; st.appendChild(cnt);
+          const go = (d) => { const N = sc.children.length; if (!N) return; o.idx = ((o.idx + d) % N + N) % N; o.tgt = o.idx; };
+          mk('vh-prev', 'Image précédente', '‹', -1); mk('vh-next', 'Image suivante', '›', 1);
+          o.cnt = cnt; o.tgt = 0;
+        }
+        st.addEventListener('pointerdown', (e) => { if (o.mob) return; o.down = true; o.moved = 0; o.lx = e.clientX; o.extra = 0; st.classList.add('dg'); try { st.setPointerCapture(e.pointerId); } catch (_) {} });
         st.addEventListener('pointermove', (e) => {
           const r = st.getBoundingClientRect(); o.tx = (e.clientX - r.left) / r.width - .5;
           if (!o.down) return;
@@ -929,6 +939,10 @@ class Component extends DCLogic {
         const T = acc;
         const step = Math.PI * 2 / N, avgW = acc / N;
         const R = Math.max(vw * 0.36, (avgW - gap * 0.5) * N / (Math.PI * 2) / 1.5);
+        if (o.mob) {
+          if (o.tgt !== null) { const want = o.tgt / N * T; let d = want - o.sp; d = ((d + T / 2) % T + T) % T - T / 2; o.sp += d * Math.min(1, 0.14 * dt); if (Math.abs(d) < 0.2) o.sp = want; }
+          if (o.cnt) o.cnt.textContent = (o.idx + 1) + ' / ' + N;
+        } else
         if (!o.down) { o.extra *= Math.pow(0.94, dt); o.sp += (reduce ? 0 : 0.9 * dt) + o.extra * dt; }
         o.sp = ((o.sp % T) + T) % T;
         o.cx += (o.tx - o.cx) * 0.05;
@@ -946,7 +960,7 @@ class Component extends DCLogic {
           c.style.width = w.toFixed(0) + 'px'; c.style.height = H.toFixed(0) + 'px';
           c.style.transform = 'translate(-50%,-50%) translate3d(' + (R * sn).toFixed(1) + 'px,0,' + (R * cs_ - R).toFixed(1) + 'px) rotateY(' + (Math.sin(th) * 0.8 * 57.2958).toFixed(2) + 'deg) scale(' + (0.42 + 0.58 * sm(-0.6, 0.75, cs_)).toFixed(3) + ')';
           c.style.opacity = al.toFixed(3);
-          c.style.filter = 'blur(' + (sm(0.06, 1.15, Math.abs(th)) * (narrow ? 2 : 4.5)).toFixed(2) + 'px) brightness(' + (0.72 + 0.28 * cs_).toFixed(2) + ')';
+          c.style.filter = 'blur(' + (sm(0.06, 1.15, Math.abs(th)) * (narrow ? 0 : 4.5)).toFixed(2) + 'px) brightness(' + (0.72 + 0.28 * cs_).toFixed(2) + ')';
           c.style.zIndex = Math.round(1000 + cs_ * 500);
           c.style.pointerEvents = cs_ > 0.5 ? 'auto' : 'none';
         }

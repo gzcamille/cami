@@ -347,3 +347,18 @@ button,a,.card{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   .p6-grid{grid-template-columns:minmax(0,1fr)}
   .p6-txt{justify-self:center;max-width:none;box-sizing:border-box;padding-inline:clamp(52px,19vw,110px)}
 }
+
+/* ---- téléphone : flèches pour les galeries, effets allégés ---- */
+.vh-btn{display:none}
+.vh-mob .vh-btn{display:flex;position:absolute;top:50%;z-index:5000;width:48px;height:48px;margin-top:-24px;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#111;font-size:30px;line-height:1;padding:0 0 4px;box-shadow:0 4px 16px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent;cursor:pointer}
+.vh-mob .vh-prev{left:max(10px,env(safe-area-inset-left,0px))}
+.vh-mob .vh-next{right:max(10px,env(safe-area-inset-right,0px))}
+.vh-mob .vh-btn:active{transform:scale(.92)}
+.vh-cnt{display:none}
+.vh-mob .vh-cnt{display:block;position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:12px;letter-spacing:.2em;color:var(--muted);pointer-events:none}
+.vh-mob .vh-h{display:none}
+.vh-mob .vh-st{cursor:default}
+@media (max-width:700px){
+  .vx{height:420vh;height:420svh}
+  .vx-c img,.vh-c{box-shadow:none}
+}
