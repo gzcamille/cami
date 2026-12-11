@@ -712,3 +712,7 @@ html.ui-ink-w .logo-fly{filter:brightness(0) invert(1) !important}
 .ix-peek{mix-blend-mode:difference;color:#fff!important}
 .th-dark .ix-peek,.th-light .ix-peek{color:#fff!important}
 .ix-peek .ixp-a,.th-dark .ix-peek .ixp-a{text-shadow:none!important}
+.ph-back{position:fixed;left:32px;top:calc(64px + env(safe-area-inset-top,0px));z-index:45;font:500 13px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:lowercase;color:#fff!important;text-decoration:none;mix-blend-mode:difference;padding:10px 0 4px;border-bottom:1px solid color-mix(in srgb,currentColor 45%,transparent);opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .45s ease,transform .45s cubic-bezier(.4,0,.2,1),visibility 0s .45s}
+html.hint-on:not(.pg-on):not(.ui-ink-k):not(.ui-ink-w) .ph-back{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .75s cubic-bezier(.34,1.56,.64,1)}
+.ph-back:hover{border-bottom-color:currentColor}
+@media (max-width:600px){.ph-back{left:20px;top:calc(70px + env(safe-area-inset-top,0px))}}
