@@ -102,7 +102,6 @@
   <section id="work" aria-label="Projets" style="position: relative; height: calc(100vh + 10220px)">
   <!-- Hero plein cadre -->
   <div class="topveil" aria-hidden="true"></div>
-<nav class="nxt-hint" aria-label="Suite du portfolio"><a href="#index" class="nxt-a">index</a><span class="nxt-dot" aria-hidden="true">·</span><a href="#contact" class="nxt-a">contact</a><span class="nxt-ar" aria-hidden="true">↓</span></nav>
 <span id="starfly" aria-hidden="true"><img class="sg" src="assets/img/edf3b666ef65.webp" alt=""><img class="sp" src="assets/img/1e75cc2764f1.webp" alt=""></span>
   <section id="hero" class="hero-sec" style="position: sticky; top: 0; z-index: 0; height: 100vh; min-height: 560px; background: #FF6AAD; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 28px clamp(20px, 5vw, 72px) 40px; box-sizing: border-box; overflow: hidden">
     <div id="hs" class="hero-img hs" style="position: absolute; inset: 0; pointer-events: none">
@@ -1105,7 +1104,6 @@ class Component extends DCLogic {
     const R = 27;
     let x = 0, y = 0, vx = 0, vy = 0, rot = 0, lastS = window.scrollY || 0, lastT = 0, free = false, dir = 1, user = false, drag = false, imp = 0, lastAct = 0, rx = null, ry = 0, px = 0, py = 0, ox = 0, oy = 0, hist = [], lg = null;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    document.addEventListener('click', (e) => this.hintGo(e), true);
     const ctEl = document.getElementById('contact'); let pk = false, wo = '', wt = '';
     let mqNear = true;
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { mqNear = es[es.length - 1].isIntersecting; }, { rootMargin: '120px 0px 120px 0px' }).observe(mq);
@@ -2661,9 +2659,6 @@ class Component extends DCLogic {
         if (this.state.cur >= 0 && cur >= 0) this.fastBar(cur);
         clearTimeout(this._curT);
         const lag = (this.state.cur < 0 || cur < 0) ? 0 : 240;
-        // après 10 s sur Photographie, on invite à descendre vers l'index et le contact
-        clearTimeout(this._hintT); document.documentElement.classList.remove('hint-on');
-        if (cur >= 0 && cur === this._phIdx) this._hintT = setTimeout(() => { if (this._cur === this._phIdx && !this.state.openName && !this.state.photoOpen) document.documentElement.classList.add('hint-on'); }, 10000);
         this._curT = setTimeout(() => { if (this.state.cur !== this._cur) this.setState({ cur: this._cur }); }, lag);
       }
       const scrolled = window.scrollY > 24;
@@ -2836,11 +2831,6 @@ class Component extends DCLogic {
     if (!d || d.classList.contains('dl-out')) { if (!d && c0) c0(); return; }
     d.classList.add('dl-out');
     setTimeout(() => { if (c0) c0(); }, 460);
-  }
-  hintGo(e) {
-    const a = e.target.closest && e.target.closest('.nxt-a'); if (!a) return;
-    e.preventDefault(); document.documentElement.classList.remove('hint-on');
-    const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: 'smooth' });
   }
   fastBar(cur) {
     // même calcul que wheelItems, appliqué directement au DOM (pas de re-rendu pendant le défilement)
@@ -3119,7 +3109,6 @@ class Component extends DCLogic {
     const dlgOpen = !!(this.state.openName || this.state.photoOpen);
     const uiCls = this.state.openName ? 'ui-off' : '';
     const LIGHT = { '6CLIC': 1, 'Peinture': 1, 'Run': 1, 'Colgate': 1, 'Photographie': 1, 'Ricoré': 1 };
-    this._phIdx = list.findIndex((x) => x.name === 'Photographie');
     const curSl = this.state.cur >= 0 && list[this.state.cur] ? list[this.state.cur].name : '';
     const wheelCls = (((this.state.scrolled && this.state.cur >= 0) || this.state.photoOpen) && !this.state.openName ? 'wh' : 'wh wh-hide');
     if (detail.on) { const c0 = detail.close; detail.close = () => this.dlClose(c0); this.curClose = c0; } else if (this.state.photoOpen) this.curClose = () => this.setState({ photoOpen: false }); else this.curClose = null;
