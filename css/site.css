@@ -725,3 +725,24 @@ html.hint-on:not(.pg-on):not(.ui-ink-k):not(.ui-ink-w) .ph-back{opacity:1;visibi
 .scue.scue-v i{background:rgba(255,255,255,.35)}
 .scue{bottom:calc(14px + 100vh - 100svh + env(safe-area-inset-bottom,0px));gap:7px}
 .scue i{height:22px}
+.ld{position:fixed;inset:0;z-index:9999;background:#FF6AAD;transition:background-color .85s cubic-bezier(.65,0,.25,1)}
+.ld-w{position:absolute;left:0;top:0;width:var(--LW);height:calc(var(--LW) * 270 / 720);transform-origin:0 0;--LW:min(64vw,440px);visibility:hidden}
+.ld-w.pl{visibility:visible}
+.ld-w.mv{transition:transform .85s cubic-bezier(.65,0,.25,1)}
+.ld-l{position:absolute;top:0;left:calc(var(--LW) * var(--x) / 720);width:calc(var(--LW) * var(--w) / 720);height:100%;perspective:calc(var(--LW) * 1.6)}
+.ld-l b{position:absolute;left:0;width:100%;display:block}
+.ld-t,.ld-b,.ld-ff,.ld-fb,.ld-gf,.ld-gb{background-color:var(--ldc,#000);-webkit-mask-image:url(../assets/img/8aef20d3c1f6.webp);mask-image:url(../assets/img/8aef20d3c1f6.webp);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ld-f{top:0;height:50%}
+.ld-t{top:0;height:calc(50% + 1px)}
+.ld-b{top:calc(50% - 1px);height:calc(50% + 1px)}
+.ld-f{transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform;z-index:2}
+.ld-g{top:50%;height:50%;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform;z-index:2}
+.ld-ff,.ld-fb,.ld-gf,.ld-gb{top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ld-fb,.ld-gb{transform:rotateX(180deg)}
+html:not(.ld-off) #hero .hero-cami{visibility:hidden}
+.ld-a .ld-t,.ld-a .ld-ff,.ld-a .ld-gb{clip-path:inset(calc(var(--LW) * 64 / 720) 0 0 0)}
+.ld-d{position:absolute;top:0;left:calc(var(--LW) * var(--x) / 720);width:calc(var(--LW) * var(--w) / 720);height:calc(var(--LW) * 64 / 720);display:block;background-color:var(--ldc,#000);-webkit-mask-image:url(../assets/img/8aef20d3c1f6.webp);mask-image:url(../assets/img/8aef20d3c1f6.webp);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:var(--LW) auto;mask-size:var(--LW) auto;-webkit-mask-position:calc(var(--LW) * var(--x) / -720) 0;mask-position:calc(var(--LW) * var(--x) / -720) 0;opacity:0;transform:translateY(-160%) scale(.5);transition:transform .62s cubic-bezier(.3,1.7,.5,1) var(--dl,0s),opacity .18s ease var(--dl,0s)}
+.ld-w.dots .ld-d{opacity:1;transform:none}
+html.ld-out .ld{background-color:rgba(255,106,173,0)}
+html.ld-off .ld{display:none}
+html:not(.ld-off):not(.ld-out) body{overflow:hidden}

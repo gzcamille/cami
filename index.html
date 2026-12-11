@@ -25,6 +25,8 @@
 <script type="text/x-dc-template" id="dc-template">
 
 <div class="{{ themeCls }}" style="background: var(--bg); color: var(--fg); transition: background-color .25s ease, color .25s ease; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100%; box-sizing: border-box">
+<div id="ld" class="ld" aria-hidden="true"><div class="ld-w" id="ldw"><b class="ld-d" style="--x:297;--w:46"></b><b class="ld-d" style="--x:348;--w:45;--dl:.13s"></b><span class="ld-l" style="--x:54;--w:168;--i:0"><b class="ld-t"></b><b class="ld-b"></b><b class="ld-f"><b class="ld-ff"></b><b class="ld-fb"></b></b><b class="ld-g"><b class="ld-gf"></b><b class="ld-gb"></b></b></span><span class="ld-l ld-a" style="--x:237;--w:183;--i:1"><b class="ld-t"></b><b class="ld-b"></b><b class="ld-f"><b class="ld-ff"></b><b class="ld-fb"></b></b><b class="ld-g"><b class="ld-gf"></b><b class="ld-gb"></b></b></span><span class="ld-l" style="--x:447;--w:184;--i:2"><b class="ld-t"></b><b class="ld-b"></b><b class="ld-f"><b class="ld-ff"></b><b class="ld-fb"></b></b><b class="ld-g"><b class="ld-gf"></b><b class="ld-gb"></b></b></span><span class="ld-l" style="--x:646;--w:69;--i:3"><b class="ld-t"></b><b class="ld-b"></b><b class="ld-f"><b class="ld-ff"></b><b class="ld-fb"></b></b><b class="ld-g"><b class="ld-gf"></b><b class="ld-gb"></b></b></span></div></div>
+
 
   <!-- Formes de découpe (réutilisées par les vignettes) -->
   <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
@@ -962,6 +964,7 @@ class Component extends DCLogic {
     this.state = { filter: 'all', openName: null, dark: false, snd: false, cur: -1, wheel: false, wheelOut: false, sel: 0 };
   }
   componentDidMount() {
+    this.initLd();
     this.initRail();
     this.initClock();
     this.initPaint();
@@ -1004,8 +1007,8 @@ class Component extends DCLogic {
           } catch (er) { done(); }
         };
         const go = () => { if (document.visibilityState === 'visible') requestAnimationFrame(() => play()); else document.addEventListener('visibilitychange', function v() { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', v); play(); } }); };
-        if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
-        window.__introT = setTimeout(done, 8000);
+        if (window.__ldP && document.getElementById('ldw')) window.__ldP.then(() => done()); else if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+        window.__introT = setTimeout(done, 12000);
       }
     } catch (e) {}
     if (this.scanRv) this.scanRv();
@@ -2855,6 +2858,54 @@ class Component extends DCLogic {
     if (!d || d.classList.contains('dl-out')) { if (!d && c0) c0(); return; }
     d.classList.add('dl-out');
     setTimeout(() => { if (c0) c0(); }, 460);
+  }
+  initLd() {
+    if (window.__ldP) return;
+    const H = document.documentElement, t0 = performance.now(); let res; window.__ldP = new Promise((r) => { res = r; });
+    const w = document.getElementById('ldw'); if (!w) { H.classList.add('ld-off'); res(); return; }
+    const G = [[54, 168], [237, 183], [447, 184], [646, 69]];
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let LW = 0, Hh = 0;
+    let dk = false; try { const v = localStorage.getItem('cami-theme'); dk = v ? v === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (_) {}
+    w.style.setProperty('--ldc', dk ? '#000' : '#fff');
+    const heroW = () => { const im = document.querySelector('.hero-cami'); const r = im && im.getBoundingClientRect(); return r && r.width > 40 ? r.width : 0; };
+    const center = () => { LW = heroW() || Math.min(innerWidth * 0.64, 440); Hh = LW * 270 / 720; w.style.setProperty('--LW', LW + 'px'); w.style.transform = 'translate(' + ((innerWidth - LW) / 2) + 'px,' + ((innerHeight - Hh) / 2) + 'px)'; };
+    center(); w.classList.add('pl');
+    const look = (el, slot, g, half) => {
+      const sw = LW * G[slot][1] / 720, gw = LW * G[g][1] / 720, k = g === slot ? 1 : Math.min(1, sw / gw * 0.98);
+      const ms = LW * k, ox = sw / 2 - (G[g][0] + G[g][1] / 2) / 720 * ms, oy = (Hh - Hh * k) / 2 - (half ? Hh / 2 : 0) + (el.classList.contains('ld-b') ? 1 : 0);
+      const v = ms + 'px auto', pos = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
+      el.style.webkitMaskSize = v; el.style.maskSize = v; el.style.webkitMaskPosition = pos; el.style.maskPosition = pos;
+    };
+    const S = [...w.querySelectorAll('.ld-l')].map((el, i) => ({ i, el, q: (c) => el.querySelector(c) }));
+    S.forEach((o) => { [['.ld-t', 0], ['.ld-b', 1], ['.ld-ff', 0], ['.ld-fb', 1], ['.ld-gf', 1], ['.ld-gb', 0]].forEach(([c, h]) => look(o.q(c), o.i, o.i, h)); o.f = o.q('.ld-f'); o.g = o.q('.ld-g'); });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const fold = (el, st, deg) => new Promise((d) => {
+      const tr = 'transform .46s cubic-bezier(.6,0,.3,1)';
+      st.style.visibility = 'hidden'; el.style.transition = tr; el.style.transform = 'rotateX(' + deg + 'deg)';
+      setTimeout(() => { el.style.transform = 'rotateX(0deg)'; setTimeout(() => { el.style.transition = 'none'; el.style.transform = 'none'; st.style.visibility = ''; d(); }, 480); }, 620);
+    });
+    const run = async (o) => {
+      if (reduce) return;
+      o.t = o.q('.ld-t'); o.b = o.q('.ld-b');
+      await wait(250 + o.i * 130);
+      const end = t0 + 3000;
+      while (performance.now() + 1300 < end) { await fold(o.f, o.t, -180); await wait(90); if (performance.now() + 1300 >= end) break; await fold(o.g, o.b, 180); await wait(90); }
+    };
+    const loaded = new Promise((r) => { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); setTimeout(r, 6500); });
+    const go = async () => {
+      await Promise.all(S.map(run));
+      w.classList.add('dots'); await new Promise((r) => setTimeout(r, reduce ? 0 : 800));
+      await loaded; await new Promise((r) => setTimeout(r, 350));
+      const im = document.querySelector('.hero-cami'); const R = im ? im.getBoundingClientRect() : null;
+      if (R && R.width > 40 && Math.abs(R.width - LW) > 0.5) { center(); S.forEach((o) => [['.ld-t', 0], ['.ld-b', 1], ['.ld-ff', 0], ['.ld-fb', 1], ['.ld-gf', 1], ['.ld-gb', 0]].forEach(([c, h]) => look(o.q(c), o.i, o.i, h))); }
+      void w.offsetWidth;
+      w.classList.add('mv'); H.classList.add('ld-out'); res();
+      if (R && R.width > 40) w.style.transform = 'translate(' + R.left + 'px,' + R.top + 'px) scale(' + (R.width / LW) + ')';
+      setTimeout(() => H.classList.add('ld-off'), 870);
+    };
+    go();
+    setTimeout(() => { if (!H.classList.contains('ld-out')) { H.classList.add('ld-out', 'ld-off'); res(); } }, 11000);
   }
   hintGo(e) {
     const a = e.target.closest && e.target.closest('.nxt-a'); if (!a) return;
