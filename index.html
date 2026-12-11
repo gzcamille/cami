@@ -2682,9 +2682,15 @@ class Component extends DCLogic {
         if (cur >= 0 && cur === this._phIdx) this._hintT = setTimeout(() => {
           if (this._cur !== this._phIdx || this.state.openName || this.state.photoOpen) return;
           // le haut de l'index pointe par le bas de l'écran : on montre qu'il y a une suite
-          document.documentElement.classList.add('hint-on');
+          document.documentElement.classList.add('hint-on'); this._hintSeen = true;
         }, 5000);
         this._curT = setTimeout(() => { if (this.state.cur !== this._cur) this.setState({ cur: this._cur }); }, lag);
+      }
+      // retour sur Photographie (depuis l'index) : « retour », « index » et « contact » reviennent tout de suite
+      if (this._hintSeen && this._cur === this._phIdx && this._cur >= 0) {
+        const wk = document.getElementById('work'), HH = document.documentElement;
+        const inPh = wk && wk.getBoundingClientRect().bottom > window.innerHeight - 4 && !this.state.openName && !this.state.photoOpen;
+        if (inPh !== HH.classList.contains('hint-on')) HH.classList.toggle('hint-on', inPh);
       }
       const scrolled = window.scrollY > 24;
       if (scrolled !== !!this.state.scrolled) this.setState({ scrolled });
@@ -2889,8 +2895,8 @@ class Component extends DCLogic {
       if (reduce) return;
       o.t = o.q('.ld-t'); o.b = o.q('.ld-b');
       await wait(250 + o.i * 130);
-      const end = t0 + 3000;
-      while (performance.now() + 1300 < end) { await fold(o.f, o.t, -180); await wait(90); if (performance.now() + 1300 >= end) break; await fold(o.g, o.b, 180); await wait(90); }
+      // même nombre de plis pour chaque lettre : le haut descend, puis le bas remonte
+      await fold(o.f, o.t, -180); await wait(90); await fold(o.g, o.b, 180);
     };
     const loaded = new Promise((r) => { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); setTimeout(r, 6500); });
     const go = async () => {

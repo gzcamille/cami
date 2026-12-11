@@ -746,3 +746,4 @@ html:not(.ld-off) #hero .hero-cami{visibility:hidden}
 html.ld-out .ld{background-color:rgba(255,106,173,0)}
 html.ld-off .ld{display:none}
 html:not(.ld-off):not(.ld-out) body{overflow:hidden}
+.scue.scue-v i{display:none}
