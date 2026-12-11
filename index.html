@@ -129,14 +129,10 @@
             <sc-if value="{{ p.isPh }}" hint-placeholder-val="{{ false }}">
               <div class="dvs" data-dvs="">
                 <div class="dvs-l"><div class="dvs-tx">
-                  <sc-for list="{{ p.phList }}" as="q" hint-placeholder-count="10"><figure class="dvs-f" data-dv-o="?" aria-hidden="true"><img src="{{ q.src }}" alt="" draggable="false" decoding="async"></figure></sc-for>
                   <sc-for list="{{ p.phList }}" as="q" hint-placeholder-count="10"><figure class="dvs-f" data-dv-o="?"><img src="{{ q.src }}" alt="" draggable="false" decoding="async"></figure></sc-for>
-                  <sc-for list="{{ p.phList }}" as="q" hint-placeholder-count="10"><figure class="dvs-f" data-dv-o="?" aria-hidden="true"><img src="{{ q.src }}" alt="" draggable="false" decoding="async"></figure></sc-for>
                 </div></div>
                 <div class="dvs-r"><div class="dvs-ty">
-                  <sc-for list="{{ p.phList }}" as="q" hint-placeholder-count="10"><figure class="dvs-f" data-dv-o="?" aria-hidden="true"><img src="{{ q.src }}" alt="" draggable="false" decoding="async"></figure></sc-for>
                   <sc-for list="{{ p.phList }}" as="q" hint-placeholder-count="10"><figure class="dvs-f" data-dv-o="?"><img src="{{ q.src }}" alt="" draggable="false" decoding="async"></figure></sc-for>
-                  <sc-for list="{{ p.phList }}" as="q" hint-placeholder-count="10"><figure class="dvs-f" data-dv-o="?" aria-hidden="true"><img src="{{ q.src }}" alt="" draggable="false" decoding="async"></figure></sc-for>
                 </div></div>
               </div>
             </sc-if>
@@ -1379,33 +1375,14 @@ class Component extends DCLogic {
       else if (e.key === 'ArrowLeft' && zList.length > 1) { e.preventDefault(); e.stopImmediatePropagation(); zI = (zI - 1 + zList.length) % zList.length; zShow(); }
     }, true);
     document.addEventListener('wheel', (e) => { if (zl) { e.preventDefault(); e.stopImmediatePropagation(); } }, { passive: false, capture: true });
-    // bandeaux Photographie : 3 copies, on reste dans celle du milieu (boucle dans les deux sens)
-    const dvsNorm = (sc, init) => {
-      const hz = sc.classList.contains('dvs-tx');
-      const L = (hz ? sc.scrollWidth : sc.scrollHeight) / 3; if (!L) return;
-      let pos = hz ? sc.scrollLeft : sc.scrollTop;
-      if (init || Math.abs((sc._L || 0) - L) > 1) { pos = L + (sc._L ? ((pos - sc._L) % sc._L + sc._L) % sc._L : 0); sc._L = L; sc._t = pos; }
-      else if (pos < L * 0.5) { pos += L; sc._t = (sc._t || pos) + L; }
-      else if (pos > L * 1.5) { pos -= L; sc._t = (sc._t || pos) - L; }
-      else return;
-      if (hz) sc.scrollLeft = pos; else sc.scrollTop = pos;
-    };
-    this._dvsNorm = dvsNorm;
     const dvsSet = () => {
       document.querySelectorAll('[data-dvs]').forEach((w) => {
         if (w._ok) return; w._ok = true;
-        let lt = 0;
-        const all = () => w.querySelectorAll('.dvs-tx, .dvs-ty').forEach((sc) => dvsNorm(sc, false));
         w.querySelectorAll('.dvs-f').forEach((fig) => {
           const im = fig.firstElementChild;
-          const go = () => { if (!im.naturalWidth) return; fig.setAttribute('data-dv-o', im.naturalWidth >= im.naturalHeight ? 'l' : 'p'); clearTimeout(lt); lt = setTimeout(all, 40); };
+          const go = () => { if (!im.naturalWidth) return; fig.setAttribute('data-dv-o', im.naturalWidth >= im.naturalHeight ? 'l' : 'p'); };
           if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
         });
-        w.querySelectorAll('.dvs-tx, .dvs-ty').forEach((sc) => {
-          let t = 0;
-          sc.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { if (!sc._run) dvsNorm(sc); }, 140); }, { passive: true });
-        });
-        setTimeout(all, 60);
       });
     };
     document.addEventListener('wheel', (e) => {
@@ -1449,7 +1426,6 @@ class Component extends DCLogic {
         const v = c + diff * 0.16;
         if (hz) sc.scrollLeft = v; else sc.scrollTop = v;
         if (sc.classList.contains('dv-sx') || sc.classList.contains('dv-sy')) norm(sc);
-        else if (sc.classList.contains('dvs-tx') || sc.classList.contains('dvs-ty')) dvsNorm(sc);
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -3070,7 +3046,7 @@ class Component extends DCLogic {
       fromMenu: () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.railTo(i); if (byName[p.name]) byName[p.name].open(); }
     }));
     const DISP = { 'Fleurs-feuilles-ciseaux': 'Fleurs, feuilles, ciseaux' };
-    const ixList = slides.map((sl, i) => ({ num: String(i + 1).padStart(2, '0'), name: DISP[sl.name] || sl.name, label: sl.name === 'Peinture' ? '' : sl.label, ctx: sl.name === 'Photographie' ? '' : ({ '6CLIC': 1, 'Blue': 1, 'Nomade': 1, 'Colgate': 1 })[sl.name] ? 'projet' : (({ client: 'client', ecole: 'école', perso: 'perso' })[sl.group] || ''), cover: sl.cut || sl.cover, inv: sl.name === 'Blue' ? '1' : '', dk: sl.name === 'Armani Caffè' ? 'assets/img/e2dae148d15b.webp' : '', open: sl.open, aria: 'Ouvrir le projet ' + sl.name, d: '--d: ' + (i * 0.025).toFixed(3) + 's' }));
+    const ixList = slides.map((sl, i) => ({ num: String(i + 1).padStart(2, '0'), name: DISP[sl.name] || sl.name, label: sl.name === 'Peinture' ? '' : sl.label, ctx: sl.name === 'Photographie' ? '' : ({ '6CLIC': 1, 'Blue': 1, 'Nomade': 1, 'Colgate': 1 })[sl.name] ? 'projet imaginé' : (({ client: 'client', ecole: 'école', perso: 'perso' })[sl.group] || ''), cover: sl.cut || sl.cover, inv: sl.name === 'Blue' ? '1' : '', dk: sl.name === 'Armani Caffè' ? 'assets/img/e2dae148d15b.webp' : '', open: sl.open, aria: 'Ouvrir le projet ' + sl.name, d: '--d: ' + (i * 0.025).toFixed(3) + 's' }));
     const openCur = () => { const c = this._cur !== undefined ? this._cur : this.state.cur; if (c >= 0 && slides[c]) slides[c].open(); };
     this.openSlide = (c) => { if (slides[c]) slides[c].open(); };
     const extra = [
