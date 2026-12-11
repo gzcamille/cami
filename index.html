@@ -116,6 +116,7 @@
     <p class="hero-bio">directrice artistique junior,<br>photographe,<br>monteuse.</p>
     </div>
     <div class="{{ cueCls }}" aria-hidden="true"><span>défiler</span><i></i></div>
+    <div class="{{ cueVCls }}" aria-hidden="true"><span>voir le projet</span><i></i></div>
     
   <!-- Projets : chaque projet arrive de droite à gauche sur la page rose ; un clic ouvre la fiche -->
     <div id="pstage" class="pstage" onClick="{{ openCur }}">
@@ -123,7 +124,7 @@
         <div class="pp" aria-hidden="true"></div>
         <sc-for list="{{ slides }}" as="p" hint-placeholder-count="12">
           <div class="{{ p.ppCls }}" style="{{ p.veilStyle }}">
-            <sc-if value="{{ p.hasWide }}" hint-placeholder-val="{{ false }}"><img class="pp-wide" src="{{ p.wide }}" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async"></sc-if>
+            <sc-if value="{{ p.hasWide }}" hint-placeholder-val="{{ false }}"><div class="pp-wide" aria-hidden="true" style="{{ p.wideAr }}"><div class="pw-in"><img src="{{ p.wide }}" alt="" draggable="false" loading="lazy" decoding="async"><sc-if value="{{ p.cgWide }}" hint-placeholder-val="{{ false }}"><span class="cge" data-ox="0.304" data-oy="0.260" style="left:53.823%;top:47.62%;width:2.239%;height:4.326%;--c:#dbdbdb;--pw:62%;--ph:64%"><i></i></span><span class="cge" data-ox="0.283" data-oy="0.158" style="left:54.87%;top:51.989%;width:2.239%;height:4.369%;--c:#dadada;--pw:62%;--ph:64%"><i></i></span><span class="cge" data-ox="0.080" data-oy="0.098" style="left:45.611%;top:51.903%;width:1.217%;height:2.639%;--c:#a7a7a8;--pw:58%;--ph:64%"><i></i></span><span class="cge" data-ox="0.078" data-oy="0.098" style="left:45.611%;top:54.736%;width:1.241%;height:2.639%;--c:#a6a6a7;--pw:58%;--ph:64%"><i></i></span></sc-if></div></div></sc-if><sc-if value="{{ p.cgMob }}" hint-placeholder-val="{{ false }}"><div class="cgm" aria-hidden="true"><div class="pw-in" style="--ar:1080/2340"><span class="cge" data-ox="0.304" data-oy="0.260" style="left:59.281%;top:45.531%;width:6.952%;height:3.487%;--c:#dbdbdb;--pw:62%;--ph:64%"><i></i></span><span class="cge" data-ox="0.283" data-oy="0.158" style="left:62.531%;top:49.053%;width:6.952%;height:3.522%;--c:#dadada;--pw:62%;--ph:64%"><i></i></span><span class="cge" data-ox="0.080" data-oy="0.098" style="left:33.781%;top:48.984%;width:3.779%;height:2.127%;--c:#a7a7a8;--pw:58%;--ph:64%"><i></i></span><span class="cge" data-ox="0.078" data-oy="0.098" style="left:33.781%;top:51.268%;width:3.853%;height:2.127%;--c:#a6a6a7;--pw:58%;--ph:64%"><i></i></span></div></div></sc-if>
             <sc-if value="{{ p.isPic }}" hint-placeholder-val="{{ true }}">
               <sc-if value="{{ p.isWhole }}" hint-placeholder-val="{{ false }}"><img class="pp-bgfill" src="{{ p.big }}" alt="" aria-hidden="true" draggable="false"></sc-if>
               <sc-if value="{{ p.isFit }}" hint-placeholder-val="{{ false }}"><img class="{{ p.mobCls }}" src="{{ p.mob }}" alt="" aria-hidden="true" draggable="false" loading="{{ p.ld }}" decoding="async"></sc-if>
@@ -894,9 +895,8 @@
 
         </div>
       </sc-if>
-      <div style="display: flex; justify-content: space-between; gap: 12px; padding: 20px clamp(20px, 5vw, 72px) calc(84px + env(safe-area-inset-bottom, 0px))">
-        <button type="button" onClick="{{ detail.prev }}" style="cursor: pointer; min-height: 48px; padding: 0 24px; border: 1.5px solid var(--fg); border-radius: 999px; background: transparent; color: var(--fg); font-size: 17px; font-weight: 500">← Précédent</button>
-        <button type="button" onClick="{{ detail.next }}" style="cursor: pointer; min-height: 48px; padding: 0 24px; border: 1.5px solid var(--fg); border-radius: 999px; background: transparent; color: var(--fg); font-size: 17px; font-weight: 500">Suivant →</button>
+      <div style="display: flex; justify-content: center; gap: 12px; padding: 20px clamp(20px, 5vw, 72px) calc(84px + env(safe-area-inset-bottom, 0px))">
+        <button type="button" class="dl-x" onClick="{{ detail.closeGo }}" style="cursor: pointer; min-height: 48px; padding: 0 28px; border: 1.5px solid var(--fg); border-radius: 999px; background: transparent; color: var(--fg); font-size: 17px; font-weight: 500">fermer</button>
       </div>
     </div>
   </sc-if>
@@ -2950,7 +2950,7 @@ class Component extends DCLogic {
     const names = visible.map((v) => v.name);
     const at = names.indexOf(this.state.openName);
     const emptyDesc = '[Description du projet : le contexte, ton rôle et les outils utilisés.]';
-    let detail = { layers: [], on: false, name: '', label: '', img: '', hasImg: false, boxStyle: '', position: '', sub: '', hasSub: false, desc1: '', desc2: '', hasDesc2: false, rich: false, plain: true, gallery: [], hasGallery: false, endImg: '', hasEndImg: false, endText: '', hasEndText: false, isSix: false, isBlue: false, isPhoto: false, isNomade: false, isArmani: false, isPaint: false, isRun: false, isColgate: false, isFleurs: false, isRicore: false, isPommery: false, close: () => {}, prev: () => {}, next: () => {} };
+    let detail = { layers: [], on: false, name: '', label: '', img: '', hasImg: false, boxStyle: '', position: '', sub: '', hasSub: false, desc1: '', desc2: '', hasDesc2: false, rich: false, plain: true, gallery: [], hasGallery: false, endImg: '', hasEndImg: false, endText: '', hasEndText: false, isSix: false, isBlue: false, isPhoto: false, isNomade: false, isArmani: false, isPaint: false, isRun: false, isColgate: false, isFleurs: false, isRicore: false, isPommery: false, close: () => {}, closeGo: () => {}, prev: () => {}, next: () => {} };
     if (at >= 0) {
       const cur = visible[at];
       const go = (step) => () => { if (this.sfx) this.sfx('tab'); this.setState({ openName: names[(at + step + names.length) % names.length] }); const top = () => { const d = document.querySelector('[role="dialog"][aria-modal="true"]'); if (d) { d.scrollTop = 0; } }; top(); setTimeout(top, 30); setTimeout(top, 200); };
@@ -3082,7 +3082,7 @@ class Component extends DCLogic {
         'Fleurs-feuilles-ciseaux': 'object-position: 50% 90%'
       })[p.name] || (WHOLE[p.name] ? 'object-fit: contain' : ''),
       isWhole: !MIMG[p.name] && !!WHOLE[p.name],
-      hasWide: !MOBP && (p.name === 'Colgate' || p.name === 'Ricoré'),
+      hasWide: !MOBP && (p.name === 'Colgate' || p.name === 'Ricoré'), cgWide: !MOBP && p.name === 'Colgate', cgMob: !!MIMG[p.name] && MOBP && p.name === 'Colgate', wideAr: p.name === 'Ricoré' ? '--ar:2000/1600' : '--ar:2400/1350',
       wide: !MOBP && p.name === 'Colgate' ? B('4d427ed4dbc616b72062b52bbf6fa8d1') : (!MOBP && p.name === 'Ricoré' ? B('fb3c0a91e58aaa2015b18a672f80794a') : ''),
       ld: i < 2 ? 'eager' : 'lazy',
       luImg: B(MOBP ? '3e0980c8fcd43f768a32a11bb6982bd8' : '43e6b432dd5e92339519e282fd830a75'),
@@ -3144,9 +3144,9 @@ class Component extends DCLogic {
     this._phIdx = list.findIndex((x) => x.name === 'Photographie');
     const curSl = this.state.cur >= 0 && list[this.state.cur] ? list[this.state.cur].name : '';
     const wheelCls = (((this.state.scrolled && this.state.cur >= 0) || this.state.photoOpen) && !this.state.openName ? 'wh' : 'wh wh-hide');
-    if (detail.on) { const c0 = detail.close; detail.close = () => this.dlClose(c0); this.curClose = c0; } else if (this.state.photoOpen) this.curClose = () => this.setState({ photoOpen: false }); else this.curClose = null;
+    if (detail.on) { const c0 = detail.close; detail.close = () => this.dlClose(c0); this.curClose = c0; const nm = detail.name; detail.closeGo = () => { const k = list.findIndex((x) => x.name === nm); this.dlClose(() => { c0(); if (k >= 0) { this.railTo(k, false); setTimeout(() => this.railTo(k, false), 60); } }); }; } else if (this.state.photoOpen) this.curClose = () => this.setState({ photoOpen: false }); else this.curClose = null;
     const pgList = photos.map((src, k) => ({ src, i: String(k), id: 'pg-' + k, num: String(k + 1).padStart(2, '0'), aria: 'Photographie de cämi, ' + (k + 1) + ' sur ' + photos.length, go: 'Agrandir la photo ' + (k + 1) }));
-    return { cueCls: this.state.scrolled ? 'scue off' : 'scue', ixList, ixCount: String(ixList.length), pgList, uiCls, photoOpen: !!this.state.photoOpen, openCur, wheelItems, wheelOpen, wheelCls, slides, isFilm: filter === 'film', notFilm: filter !== 'film' && filter !== 'photo', detail, dark, light: !dark, themeCls: dark ? 'th-dark' : 'th-light', themeLabel: dark ? 'Passer en mode clair' : 'Passer en mode sombre', toggleTheme, snd, muted: !snd, sndLabel: snd ? 'Couper le son' : 'Activer le son', toggleSound };
+    return { cueCls: this.state.scrolled ? 'scue off' : 'scue', cueVCls: (this.state.scrolled && this.state.cur >= 0 && curSl && curSl !== 'Photographie' && !this.state.openName && !this.state.photoOpen) ? 'scue scue-v' : 'scue scue-v off', ixList, ixCount: String(ixList.length), pgList, uiCls, photoOpen: !!this.state.photoOpen, openCur, wheelItems, wheelOpen, wheelCls, slides, isFilm: filter === 'film', notFilm: filter !== 'film' && filter !== 'photo', detail, dark, light: !dark, themeCls: dark ? 'th-dark' : 'th-light', themeLabel: dark ? 'Passer en mode clair' : 'Passer en mode sombre', toggleTheme, snd, muted: !snd, sndLabel: snd ? 'Couper le son' : 'Activer le son', toggleSound };
   }
 }
 </script>

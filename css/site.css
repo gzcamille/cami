@@ -716,3 +716,12 @@ html.ui-ink-w .logo-fly{filter:brightness(0) invert(1) !important}
 html.hint-on:not(.pg-on):not(.ui-ink-k):not(.ui-ink-w) .ph-back{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .75s cubic-bezier(.34,1.56,.64,1)}
 .ph-back:hover{border-bottom-color:currentColor}
 @media (max-width:600px){.ph-back{left:20px;top:calc(70px + env(safe-area-inset-top,0px))}}
+.pp-wide{container-type:size;overflow:hidden}
+.pw-in{position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);transform:translate(-50%,-50%)}
+.pw-in>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.cgm{display:none}
+@media (max-aspect-ratio:4/5){.cgm{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;container-type:size}}
+.scue.scue-v{z-index:5;color:#fff;mix-blend-mode:difference}
+.scue.scue-v i{background:rgba(255,255,255,.35)}
+.scue{bottom:calc(14px + 100vh - 100svh + env(safe-area-inset-bottom,0px));gap:7px}
+.scue i{height:22px}
