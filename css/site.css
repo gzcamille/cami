@@ -748,3 +748,5 @@ html.ld-off .ld{display:none}
 html:not(.ld-off):not(.ld-out) body{overflow:hidden}
 .scue.scue-v i{display:none}
 @media (max-aspect-ratio:4/5){.scue.scue-v{bottom:14px;bottom:calc(100vh - 100dvh + 14px)}}
+.bz-g{inset:auto;left:-7.5%;top:-7.5%;width:10%;height:10%;transform-origin:0 0;transform:scale(11.5);filter:blur(7px) saturate(1.25)}
+.th-light .st-d,.th-dark .st-l{display:none!important}
