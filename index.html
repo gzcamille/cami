@@ -17,11 +17,11 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=f2fd9e6e">
-<link rel="stylesheet" href="css/site.css?v=f2fd9e6e">
+<link rel="stylesheet" href="css/fonts.css?v=5f0e758b">
+<link rel="stylesheet" href="css/site.css?v=5f0e758b">
 <script src="js/vendor/react.production.min.js"></script>
 <script src="js/vendor/react-dom.production.min.js"></script>
-<script src="js/dc-runtime.js?v=f2fd9e6e"></script>
+<script src="js/dc-runtime.js?v=5f0e758b"></script>
 </head>
 <body>
 <script type="text/x-dc-template" id="dc-template">
@@ -117,7 +117,7 @@
       <img class="hero-cami" src="assets/img/8aef20d3c1f6.webp" alt="cämi" style="width: 100%; height: auto; display: block" decoding="async">
       <canvas id="paint" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; -webkit-mask-image: url(assets/img/c93a563a97ab.webp); mask-image: url(assets/img/c93a563a97ab.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat"></canvas>
     </h1>
-    <p class="hero-bio">directrice artistique junior,<br>photographe,<br>monteuse.</p>
+    <p class="hero-bio">directrice artistique junior,<br>photographe,<br>monteuse.<span class="paint-hint" aria-hidden="true">✎ colorie le cämi</span></p>
     </div>
     <div class="{{ cueCls }}" aria-hidden="true"><span>défiler</span><i></i></div>
     <div class="{{ cueVCls }}" aria-hidden="true"><span>voir le projet</span><i></i></div>
@@ -2347,7 +2347,9 @@ class Component extends DCLogic {
         if (Math.random() < 0.22) sparks.push({ x: x + (Math.random() - 0.5) * R * 1.6, y: y + (Math.random() - 0.5) * R * 1.6, s: (1.4 + Math.random() * 2.2) * k, ph: Math.random() * 6.28, t: now });
       }
     };
+    let painted = false;
     const add = (e, conn) => {
+      if (!painted) { painted = true; document.documentElement.classList.add('painted'); }
       const now = performance.now();
       const r = c.getBoundingClientRect();
       const k = c.width / Math.max(1, r.width);

@@ -750,3 +750,8 @@ html:not(.ld-off):not(.ld-out) body{overflow:hidden}
 @media (max-aspect-ratio:4/5){.scue.scue-v{bottom:14px;bottom:calc(100vh - 100dvh + 14px)}}
 .bz-g{inset:auto;left:-7.5%;top:-7.5%;width:10%;height:10%;transform-origin:0 0;transform:scale(11.5);filter:blur(7px) saturate(1.25)}
 .th-light .st-d,.th-dark .st-l{display:none!important}
+.scue{color:#fff!important;mix-blend-mode:difference;text-shadow:none!important}
+.scue i{background:rgba(255,255,255,.35)!important}
+.paint-hint{display:block;margin-top:14px;font:500 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
+html.ld-off:not(.painted) .paint-hint{opacity:.8;transform:none;transition-delay:.5s}
+html.painted .paint-hint{opacity:0;transform:translateY(4px);transition:opacity .35s ease,transform .35s ease;transition-delay:0s}
