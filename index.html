@@ -17,11 +17,11 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=5f0e758b">
-<link rel="stylesheet" href="css/site.css?v=5f0e758b">
+<link rel="stylesheet" href="css/fonts.css?v=573f08a3">
+<link rel="stylesheet" href="css/site.css?v=573f08a3">
 <script src="js/vendor/react.production.min.js"></script>
 <script src="js/vendor/react-dom.production.min.js"></script>
-<script src="js/dc-runtime.js?v=5f0e758b"></script>
+<script src="js/dc-runtime.js?v=573f08a3"></script>
 </head>
 <body>
 <script type="text/x-dc-template" id="dc-template">
@@ -3123,7 +3123,7 @@ class Component extends DCLogic {
     const byName = {};
     visible.forEach((v) => { byName[v.name] = v; });
     const WHOLE = {};
-    const photos = ["assets/img/0191b699320e.webp", "assets/img/af1892e18838.webp", "assets/img/8155d1917833.webp", "assets/img/ab06c0d4de81.webp", "assets/img/5ed7c09850f4.webp", "assets/img/7223d958cf72.webp", "assets/img/f8f65b8bb7fd.webp", "assets/img/b6b116cf3e42.webp", "assets/img/7aefe44be80d.webp", "assets/img/430884593c74.webp", "assets/img/1e54217379c8.webp", "assets/img/adb5c9081f82.webp", "assets/img/447c4412d298.webp", "assets/img/c5a456c934eb.webp"].map((u) => (window.__imgMob ? window.__imgMob(u) : u));
+    const photos = ["assets/img/0191b699320e.webp", "assets/img/af1892e18838.webp", "assets/img/8155d1917833.webp", "assets/img/ab06c0d4de81.webp", "assets/img/5ed7c09850f4.webp", "assets/img/7223d958cf72.webp", "assets/img/f8f65b8bb7fd.webp", "assets/img/b6b116cf3e42.webp", "assets/img/7aefe44be80d.webp", "assets/img/430884593c74.webp", "assets/img/1e54217379c8.webp", "assets/img/447c4412d298.webp", "assets/img/c5a456c934eb.webp"].map((u) => (window.__imgMob ? window.__imgMob(u) : u));
     // téléphone (écran vertical) : visuels 9:16 dédiés
     const MOBP = !!(window.matchMedia && window.matchMedia('(max-aspect-ratio: 4/5)').matches);
     const MIMG = MOBP ? { 'Colgate': 'd25b869f607606ef67ab8a66a03ace47', 'Fleurs-feuilles-ciseaux': '5f6ae92d461e3481d4c725b57c548923', 'Ricoré': 'ae038cb2e58e4ac2ff3e744b5ba2a665', 'Balthazar': 'dad296c88fce38cd0ac8df5f9047347f', 'Pommery': 'd1084e2415cf7762f008dd3d6018738b', 'Run': 'f7f62e555df274367af946ac0c19cf3f', 'Blue': 'f90fd93e6d0a011ce588534541444c64', 'Peinture': 'b4c9e50d6b9799c1f981cf7b1369985c' } : {};
@@ -3211,5 +3211,6 @@ class Component extends DCLogic {
   }
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "44e01817f4da45f7a2bd3e61c164a57d"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
