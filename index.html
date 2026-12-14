@@ -944,8 +944,8 @@
     </div>
     <div class="rv" data-fx="rise" style="--d: .3s; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase">
       <div style="display: flex; flex-wrap: wrap; gap: 8px 32px">
-        <a href="https://www.instagram.com/cami.ette" style="color: inherit; text-decoration: underline">Instagram @cami.ette</a>
-        <a href="https://www.linkedin.com/in/camille-gomez-492a96225/" style="color: inherit; text-decoration: underline">LinkedIn Camille Gomez</a>
+        <a href="https://www.instagram.com/cami.ette" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline">Instagram @cami.ette</a>
+        <a href="https://www.linkedin.com/in/camille-gomez-492a96225/" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline">LinkedIn Camille Gomez</a>
         <a href="assets/doc/Camille-Gomez-CV.pdf" download="Camille-Gomez-CV.pdf" target="_blank" rel="noopener" class="ct-cv" style="color: inherit; text-decoration: underline">CV (PDF) <span aria-hidden="true">↓</span></a>
       </div>
       <span>© 2026 Camille Gomez · cämi</span>
@@ -980,7 +980,33 @@ class Component extends DCLogic {
       else if (!c && depth > 0 && !fromPop) { const d = depth; depth = 0; history.go(-d); }
       fromPop = false; last = c;
     }, 250);
+    // pages « virtuelles » : clics sur les contacts, son des vidéos, lien d'origine (?via=cv)
+    let skipPop = 0;
+    const mark = (path) => { history.pushState(history.state, '', path); skipPop++; setTimeout(() => history.back(), 400); };
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (a) {
+        const h = a.getAttribute('href');
+        if (/^mailto:/.test(h)) mark('/clic/mail');
+        else if (/instagram\.com/.test(h)) mark('/clic/instagram');
+        else if (/linkedin\.com/.test(h)) mark('/clic/linkedin');
+        return;
+      }
+      const vf = e.target.closest && e.target.closest('.vf');
+      if (vf) setTimeout(() => {
+        if (!vf.classList.contains('snd')) return;
+        const av = vf.closest('.av'), h2 = av && av.querySelector('h2');
+        mark('/son/' + slug(h2 ? h2.textContent : 'video'));
+      }, 60);
+    }, true);
+    const via = new URLSearchParams(location.search).get('via');
+    if (via) {
+      const q = new URLSearchParams(location.search); q.delete('via');
+      history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+      setTimeout(() => mark('/via/' + slug(via)), 2500);
+    }
     window.addEventListener('popstate', () => {
+      if (skipPop > 0) { skipPop--; return; }
       const m = location.pathname.match(/^\/projet\/(.+)$/);
       depth = Math.max(0, depth - 1);
       const want = m ? (names[m[1]] || null) : null;
