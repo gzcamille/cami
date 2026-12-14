@@ -965,7 +965,34 @@ class Component extends DCLogic {
     super(props);
     this.state = { filter: 'all', openName: null, dark: false, snd: false, cur: -1, wheel: false, wheelOut: false, sel: 0 };
   }
+  // statistiques : chaque projet ouvert compte comme une page vue (/projet/nom) dans Cloudflare Web Analytics
+  initTrack() {
+    if (!/(^|\.)camigomez\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !history.pushState) return;
+    const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const cur = () => this.state.openName || (this.state.photoOpen ? 'Photographie' : null);
+    let last = null, depth = 0, fromPop = false;
+    const names = {};
+    setInterval(() => {
+      const c = cur();
+      if (c === last) return;
+      if (c) names[slug(c)] = c;
+      if (c && !fromPop) { history.pushState({ p: c }, '', '/projet/' + slug(c)); depth++; }
+      else if (!c && depth > 0 && !fromPop) { const d = depth; depth = 0; history.go(-d); }
+      fromPop = false; last = c;
+    }, 250);
+    window.addEventListener('popstate', () => {
+      const m = location.pathname.match(/^\/projet\/(.+)$/);
+      depth = Math.max(0, depth - 1);
+      const want = m ? (names[m[1]] || null) : null;
+      if (want === cur()) return;
+      fromPop = true;
+      if (!want) this.setState({ openName: null, photoOpen: false });
+      else if (want === 'Photographie') this.setState({ openName: null, photoOpen: true });
+      else this.setState({ openName: want, photoOpen: false });
+    });
+  }
   componentDidMount() {
+    this.initTrack();
     this.initLd();
     this.initRail();
     this.initClock();
