@@ -660,6 +660,12 @@ html.ui-ink-k:not(.pg-on) .wh .wh-it,html.ui-ink-w:not(.pg-on) .wh .wh-it{pointe
 .ixm-i:focus-visible{outline:1px solid currentColor;outline-offset:-1px}
 .ixm-n{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;opacity:.6}
 .ixm-t{font-family:"JetBrains Mono",monospace;font-weight:400;font-size:11px;letter-spacing:.06em;text-transform:lowercase}
+/* barre du haut (heure, son, thème, index, contact) : toujours en négatif */
+html .clock.clock-top,html .topctl,html .toplinks:not(:has(#ixlink.op)){mix-blend-mode:difference!important}
+html .clock.clock-top,html .clock.clock-top *,html .tc-b,html .toplinks:not(:has(#ixlink.op)),html .ixl{color:#fff!important;text-shadow:none!important}
+html.ui-ink-ix:not(.pg-on) .toplinks:has(#ixlink.op){mix-blend-mode:normal}
+/* petit cämi en haut à gauche : en négatif à partir de 6clic */
+html.logo-neg .logo-fly{filter:brightness(0) invert(1)!important;mix-blend-mode:difference!important}
 .th-light .ixl{color:#fff}
 .th-dark .ixl{color:#141517}
 .toplinks a:hover{text-decoration:underline;text-underline-offset:3px}
